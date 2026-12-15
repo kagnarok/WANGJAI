@@ -26,7 +26,8 @@ export function createSeed(): DemoDomainState {
     failSms: false,
     legacy: false,
     clockShift: 0,
-    reg: { name: 'วางใจ ใจดี', phone: '081-234-5678', email: 'wangjai@example.com', terms: false, pdpa: false },
+    reg: { name: 'วางใจ ใจดี', phone: '', email: '', idno: '', dob: '', idImg: '', terms: false, pdpa: false },
+    faceTpl: null,
     contacts: [
       {
         id: c1,

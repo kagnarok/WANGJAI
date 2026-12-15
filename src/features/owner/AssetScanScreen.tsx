@@ -89,8 +89,8 @@ export function AssetScanScreen() {
           <div className="stk">
             <Picker onPick={start} />
             <Callout tone="info" small>
-              เดโมนี้ไม่ได้ส่งรูปให้ AI จริง ระบบจับคู่ชื่อไฟล์กับชุดข้อมูลตัวอย่างใน resources/test-documents แล้วแสดงผลจำลอง
-              และไม่เก็บรูปต้นฉบับ
+              เดโม: ยังไม่ได้ส่งรูปให้ AI จริง ทุกรูปที่ถ่ายจะได้ข้อมูลจากเอกสารตัวอย่างเวียนไปทีละใบ (กรมธรรม์ สมุดบัญชี สัญญาเช่าซื้อ โฉนด
+              พอร์ตลงทุน) และไม่เก็บรูปต้นฉบับ
             </Callout>
           </div>
           <div className="stk">

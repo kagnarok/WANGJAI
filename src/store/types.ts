@@ -28,6 +28,8 @@ export interface DemoDomainState {
   /** Milliseconds added to the real clock by "ข้ามเวลา (เดโม)", used to open scheduled last messages. */
   clockShift: number;
   reg: RegistrationDraft;
+  /** Enrolled face: 128-d descriptors from the liveness scan. Null until enrolled (memory only, never uploaded). */
+  faceTpl: number[][] | null;
   contacts: Contact[];
   discAsset: Record<AssetKey, boolean>;
   data: OwnerData;

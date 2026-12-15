@@ -58,6 +58,7 @@ interface Actions {
   resetDemo: () => void;
 
   patchRegistration: (patch: Partial<DemoDomainState['reg']>) => void;
+  setFaceTemplate: (tpl: number[][] | null) => void;
   setPin: (pin: string) => void;
   /** Marks the owner as signed in; `fromRegistration` copies the registration profile into personal data. */
   completeSignIn: (fromRegistration?: boolean) => void;
@@ -169,6 +170,7 @@ export const useDemoStore = create<DemoStore>()(
       resetDemo: () => set((s) => ({ ...createSeed(), ...initialUi(s.view) })),
 
       patchRegistration: (patch) => set((s) => void Object.assign(s.reg, patch)),
+      setFaceTemplate: (tpl) => set((s) => void (s.faceTpl = tpl)),
       setPin: (pin) =>
         set((s) => {
           s.pin = pin;
@@ -182,6 +184,8 @@ export const useDemoStore = create<DemoStore>()(
             s.data.personal.name = name;
             s.data.personal.phone = s.reg.phone;
             s.data.personal.email = s.reg.email;
+            if (s.reg.idno) s.data.personal.idno = s.reg.idno;
+            if (s.reg.dob) s.data.personal.dob = s.reg.dob;
           }
         }),
 

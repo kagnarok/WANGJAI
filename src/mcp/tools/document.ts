@@ -1,5 +1,5 @@
 import { ASSET_TYPES } from '@/data/assets';
-import { EXTRACT_MS, extractFromFile, type ExtractionResult } from '@/data/ai-extraction';
+import { EXTRACT_MS, extractFromPhoto, type ExtractionResult } from '@/data/ai-extraction';
 import type { ToolDef } from '../types';
 
 export interface ExtractAssetsInput {
@@ -28,7 +28,7 @@ export const extractAssetsTool: ToolDef<ExtractAssetsInput, ExtractAssetsOutput>
   },
   delayMs: EXTRACT_MS,
   handler: ({ fileName }) => {
-    const result = extractFromFile(fileName);
+    const result = extractFromPhoto(fileName);
     return result ? { status: 'ok', result } : { status: 'unreadable' };
   },
   summarize: ({ fileName }, out) => {

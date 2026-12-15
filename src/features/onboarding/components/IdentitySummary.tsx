@@ -1,8 +1,10 @@
+import { maskId } from '@/lib/identity';
+import { fmtDob } from '@/lib/thai-id';
 import { useDemoStore } from '@/store/demo-store';
 
 /** Card-reader result shown after scanning and after the DOPA check (simulated values). */
 export function IdentitySummary() {
-  const name = useDemoStore((s) => s.reg.name);
+  const { name, idno, dob } = useDemoStore((s) => s.reg);
   return (
     <div className="card">
       <div className="vrow">
@@ -11,11 +13,11 @@ export function IdentitySummary() {
       </div>
       <div className="vrow">
         <span>เลขประจำตัวประชาชน</span>
-        <b>1-2345-xxxxx-xx-3</b>
+        <b>{maskId('บัตรประชาชน', idno)}</b>
       </div>
       <div className="vrow" style={{ border: 0 }}>
         <span>วันเดือนปีเกิด</span>
-        <b>19 พ.ค. 2536</b>
+        <b>{fmtDob(dob)}</b>
       </div>
     </div>
   );
