@@ -41,7 +41,8 @@
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # build + typecheck → static export ใน out/ (deploy ดู DEPLOY.md)
+npm run build    # build + typecheck
+npm run build:static   # static export ใน out/ สำหรับ Firebase Hosting (ดู DEPLOY.md)
 ```
 โครงสร้างใน `src/`: `app/` (routes), `features/` (หน้าจอแยกตามบทบาท), `components/` (ui, forms, layout, overlays), `data/` (schema, seed), `store/` (zustand), `config/`, `lib/`, `types/`, `styles/`
 
@@ -54,6 +55,6 @@ __wangjai.outbox();                   // ดูสถานะ Push/SMS
 __wangjai.decideRequest(id, 'Approved');
 ```
 - ข้อมูลเดโมอยู่ในหน่วยความจำ การโหลดหน้าใหม่จะล้างข้อมูล ให้ใช้ `__wangjai.go('/path')` เปลี่ยนหน้าแทน
-- `npm run build` เปิด hook นี้ด้วย เพราะ `.env.production` ตั้ง `NEXT_PUBLIC_WANGJAI_SIM=1` ไว้ให้เดโมที่ deploy ทดสอบได้ ถ้าจะปิด ให้ตั้งเป็น `0`
+- production build (`npm run build`, `npm run build:static`) เปิด hook นี้ด้วย เพราะ `.env.production` ตั้ง `NEXT_PUBLIC_WANGJAI_SIM=1` ไว้ให้เดโมที่ deploy ทดสอบได้ ถ้าจะปิด ให้ตั้งเป็น `0`
 - โค้ดอยู่ที่ `src/lib/sim-bridge.ts` และ `src/store/sim-store.ts`
 - test case ตาม requirement ที่รันผ่าน Playwright MCP อยู่ใน `tests/mcp/` รันด้วย `npm run test:mcp` (ดู `tests/mcp/README.md`)

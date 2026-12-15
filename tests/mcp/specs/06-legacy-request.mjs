@@ -44,7 +44,7 @@ export const tests = [
       const id = await h.contactId('คุณสมใจ ใจดี');
       await h.sim('pairContact', id);
       const rid = await h.sim('createRequest', id);
-      await h.go(`/admin/requests/view?id=${encodeURIComponent(rid)}`);
+      await h.go(`/admin/requests/review?id=${encodeURIComponent(rid)}`);
       const approve = page.getByRole('button', { name: 'อนุมัติ', exact: true }).first();
       h.ok(await approve.isDisabled(), 'approve must be disabled before the checklist');
       h.eq(await h.tickAll(), 3, 'checklist items');
@@ -66,7 +66,7 @@ export const tests = [
       const id = await h.contactId('คุณสมใจ ใจดี');
       await h.sim('pairContact', id);
       const rid = await h.sim('createRequest', id);
-      await h.go(`/admin/requests/view?id=${encodeURIComponent(rid)}`);
+      await h.go(`/admin/requests/review?id=${encodeURIComponent(rid)}`);
       await h.click('ขอข้อมูลเพิ่มเติม');
       await h.see('กรุณาระบุเหตุผล');
       h.eq((await h.sim('requests'))[0].status, 'Pending Review', 'status unchanged without reason');
@@ -91,7 +91,7 @@ export const tests = [
       const id = await h.contactId('คุณสมใจ ใจดี');
       await h.sim('pairContact', id);
       const rid = await h.sim('createRequest', id);
-      await h.go(`/admin/requests/view?id=${encodeURIComponent(rid)}`);
+      await h.go(`/admin/requests/review?id=${encodeURIComponent(rid)}`);
       await page.locator('textarea').fill('เอกสารไม่ชัดเจน');
       await page.getByRole('button', { name: 'ปฏิเสธ', exact: true }).first().click();
       await page.getByRole('button', { name: 'ปฏิเสธ', exact: true }).last().click();

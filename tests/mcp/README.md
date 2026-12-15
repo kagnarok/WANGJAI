@@ -2,7 +2,7 @@
 
 End-to-end tests that drive the app through the Playwright MCP server, the same server and version (`@playwright/mcp@0.0.87`) as in `.kiro/settings/mcp.json`. Each test maps to a requirement ID from `resources/requirements/`.
 
-These files are not part of the app. `tsconfig.json` has `allowJs: false`, Next.js only bundles what `src/app` imports, and Firebase Hosting serves the static export in `out/`. Nothing here is built or deployed.
+These files are not part of the app. `tsconfig.json` has `allowJs: false`, Next.js only bundles what `src/app` imports, and Firebase Hosting serves the static export in `out/` (see DEPLOY.md). Nothing here is built or deployed.
 
 ## Run
 
@@ -11,7 +11,7 @@ npm run dev                       # the tests need window.__wangjai, which dev m
 npm run test:mcp                  # desktop-chrome + iphone
 npm run test:mcp -- --device android,ipad
 npm run test:mcp -- --only CT-,LG-03
-npm run test:mcp -- --base https://wangjai-prototype.web.app   # deployed demo (hook enabled by .env.production)
+npm run test:mcp -- --base https://wangjai-app.web.app   # deployed app (hook enabled by .env.production)
 npm run test:mcp -- --headed      # watch the browser
 ```
 
