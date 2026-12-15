@@ -421,7 +421,7 @@ function seed(){
  const c1='c1',c2='c2';
  return {role:'owner',view:'web',onboarded:false,pin:'135790',nav:{owner:[{s:'welcome'}],contact:[{s:'chome'}],admin:[{s:'adash'}]},
   actAs:c1,failSms:false,legacy:false,afilter:'all',auditF:'all',
-  reg:{name:'วางใจ ใจดี',phone:'081-234-5678',email:'wangjai@example.com',terms:false,pdpa:false},
+  reg:{name:'วางใจ ใจดี',phone:'',email:'',idno:'',dob:'',idImg:'',terms:false,pdpa:false},
   contacts:[{id:c1,name:'คุณสมใจ ใจดี',rel:'คู่สมรส',idType:'บัตรประชาชน',idNo:'3-1001-00012-34-5',phone:'089-123-4567',email:'',ch:['Push Notification','SMS'],status:'active',added:ago(20),paired:null},{id:c2,name:'คุณสมชาย ใจดี',rel:'บุตร',idType:'Passport',idNo:'AA1234567',phone:'081-456-7890',email:'',ch:['Push Notification','SMS'],status:'active',added:ago(18),paired:null}],
   discAsset:{bank:true,insurance:true,realestate:true,vehicle:true,invest:true,debt:true,other:true},
   data:{
@@ -458,6 +458,9 @@ const assetCount=()=>Object.values(S.data.assets).reduce((a,l)=>a+(l||[]).length
 function catStatus(k){if(k==='assets')return S.meta.assets?(assetCount()?'Completed':'Draft'):'empty';return S.meta[k]?.status||'empty'}
 function progress(){return Math.round(CATS.reduce((a,[k])=>a+({Completed:1,Draft:.5}[catStatus(k)]||0),0)/CATS.length*100)}
 const vis=(f,c)=>!f.show||f.show(c||{});
+const thaiIdOk=d=>{if(!/^\d{13}$/.test(d))return false;let t=0;for(let i=0;i<12;i++)t+=+d[i]*(13-i);return (11-t%11)%10===+d[12]};
+const fmtId=d=>`${d[0]}-${d.slice(1,5)}-${d.slice(5,10)}-${d.slice(10,12)}-${d[12]}`;
+const fmtDob=v=>{if(!v)return '';const[y,m,d]=v.split('-').map(Number);return `${d} ${['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m-1]} ${y+543}`};
 const filled=v=>Array.isArray(v)?v.length>0:(v&&typeof v==='object')?!!v.name:v!==undefined&&v!==null&&String(v).trim()!=='';
 function missing(fields,ctx,pre,out){ctx=ctx||{};fields.forEach(f=>{if(!f.k||!vis(f,ctx))return;const p=pre?pre+'.'+f.k:f.k;const v=ctx[f.k];if(f.t==='list'){(v||[]).forEach((it,i)=>missing(f.fields,it,p+'.'+i,out))}else if(f.req&&!filled(v))out.push(p)});return out}
 function fillPct(fields,ctx){let t=0,n=0;fields.forEach(f=>{if(!f.k||!vis(f,ctx))return;t++;if(filled(ctx[f.k]))n++});return t?Math.round(n/t*100):0}
@@ -519,6 +522,146 @@ const dirty=()=>F&&JSON.stringify(F.draft)!==JSON.stringify(F.orig);
 
 /* ---------- UI primitives ---------- */
 function toast(m,k=''){const t=document.createElement('div');t.className='toast '+k;t.innerHTML=(k==='ok'?ic('check',18):k==='bad'?ic('alert',18):ic('info',18))+`<span>${m}</span>`;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3600)}
+
+let IDV=null,IDV_IMG='',IDV_NO='',IDV_DOB='',IDV_ST='',IDV_SEQ=0,IDV_PEND=null,OCRP=null,OCRQ=Promise.resolve();
+function idStop(){if(IDV){clearInterval(IDV.timer);IDV.stream.getTracks().forEach(t=>t.stop());IDV=null}}
+function idGeom(vw,vh){
+ const b=IDV&&IDV.v.parentElement,W=b?b.clientWidth:vw,H=b?b.clientHeight:vh;
+ const gw=Math.min(.86*W,.86*H*1.586),gh=gw/1.586,gx=(W-gw)/2,gy=(H-gh)/2;
+ const k=Math.max(W/vw,H/vh),ox=(W-vw*k)/2,oy=(H-vh*k)/2; // object-fit:cover scale and offset
+ return{x:(gx-ox)/k,y:(gy-oy)/k,w:gw/k,h:gh/k,bx:gx/W,by:gy/H,bw:gw/W,bh:gh/H}}
+async function idScanOpen(){
+ idStop();const seq=++IDV_SEQ;IDV_PEND=null;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('เบราว์เซอร์นี้ใช้กล้องไม่ได้ (ต้องเปิดผ่าน https หรือ localhost)');return}
+ ocrInit().catch(()=>{});
+ modal(`<h3>สแกนบัตรประชาชน</h3><p class="sub" id="idvt">กำลังเปิดกล้อง…</p><div id="idv" style="position:relative;border-radius:14px;overflow:hidden;background:#000;height:min(44vh,44dvh,125vw)"><video playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video><div id="idg" style="position:absolute;border:3px solid #fff;border-radius:12px;box-shadow:0 0 0 999px #0007;transition:border-color .15s"></div></div><div class="btns"><button class="btn w" data-act="idshot">${ic('idcard',20)} ถ่ายภาพเอง</button><button class="btn ghost w" data-act="idclose">ยกเลิก</button></div>`);
+ let stream;
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
+ catch(err){if(seq===IDV_SEQ&&$('#idv'))idFail(err&&err.name);return}
+ const v=$('#idv video');if(seq!==IDV_SEQ||!v){stream.getTracks().forEach(t=>t.stop());return}
+ // play() can stay pending forever when the camera sends no frames, so do not wait on it; idTick watches for frames
+ v.srcObject=stream;v.play().catch(()=>{});
+ IDV={stream,v,ok:0,t0:Date.now(),c:document.createElement('canvas'),timer:setInterval(idTick,130)};
+}
+function idFail(name){
+ idStop();
+ const msg=name==='NotAllowedError'?'ไม่ได้รับอนุญาตให้ใช้กล้อง กรุณาอนุญาตการใช้กล้องสำหรับเว็บนี้ในการตั้งค่าเบราว์เซอร์ แล้วกด “ลองอีกครั้ง”'
+  :name==='NotFoundError'?'ไม่พบกล้องบนอุปกรณ์นี้'
+  :['NotReadableError','AbortError','noframes'].includes(name)?'กล้องไม่ส่งภาพ อาจมีแอปหรือแท็บอื่นใช้กล้องอยู่ ปิดแอปหรือแท็บนั้นแล้วกด “ลองอีกครั้ง”'
+  :`เปิดกล้องไม่สำเร็จ (${esc(name||'error')})`;
+ modal(`<h3>สแกนบัตรประชาชน</h3><div class="bx e mt">${ic('alert',18)}<span>${msg}</span></div><div class="btns"><button class="btn w" data-act="idretry">ลองอีกครั้ง</button><button class="btn ghost w" data-act="idclose">ยกเลิก</button></div>`);
+}
+// release the camera while the page is hidden (other tab, other app, screen off) so it is never held in the background; reopen it when the scanner is shown again
+document.addEventListener('visibilitychange',()=>{if(!$('#idv'))return;if(document.hidden){idStop();IDV_SEQ++}else if(!IDV)idScanOpen()});
+function idTick(){
+ if(!IDV)return;const v=IDV.v;
+ if(!document.body.contains(v)){idStop();return}
+ if(!v.videoWidth){if(Date.now()-IDV.t0>8000)idFail('noframes');return}
+ const gd=idGeom(v.videoWidth,v.videoHeight),el=$('#idg');
+ if(el){el.style.left=gd.bx*100+'%';el.style.top=gd.by*100+'%';el.style.width=gd.bw*100+'%';el.style.height=gd.bh*100+'%'}
+ const W=240,H=Math.round(W*v.videoHeight/v.videoWidth),k=W/v.videoWidth,c=IDV.c;c.width=W;c.height=H;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,W,H);
+ const px=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+ for(let i=0;i<W*H;i++)g[i]=.299*px[i*4]+.587*px[i*4+1]+.114*px[i*4+2];
+ const L=Math.round(gd.x*k),T=Math.round(gd.y*k),R=Math.round((gd.x+gd.w)*k),B=Math.round((gd.y+gd.h)*k),TH=14;
+ const gx=(xx,yy)=>Math.abs(g[yy*W+xx+1]-g[yy*W+xx-1]),gy=(xx,yy)=>Math.abs(g[(yy+1)*W+xx]-g[(yy-1)*W+xx]);
+ const inb=(xx,yy)=>xx>=1&&yy>=1&&xx<W-1&&yy<H-1;
+ const side=(horiz,pos)=>{let best=0;const a=horiz?L:T,b=horiz?R:B,len=b-a,s0=a+Math.round(len*.12),s1=b-Math.round(len*.12);
+  for(let o=-4;o<=4;o++){let n=0,m=0;for(let t=s0;t<=s1;t++){const xx=horiz?t:pos+o,yy=horiz?pos+o:t;if(!inb(xx,yy))continue;m++;if((horiz?gy(xx,yy):gx(xx,yy))>TH)n++}if(m&&n/m>best)best=n/m}return best};
+ const sc=[side(1,T),side(1,B),side(0,L),side(0,R)];
+ let tn=0,tm=0;for(let yy=T+6;yy<B-6;yy+=2)for(let xx=L+6;xx<R-6;xx+=2){if(!inb(xx,yy))continue;tm++;if(gx(xx,yy)>TH||gy(xx,yy)>TH)tn++}
+ const tex=tm?tn/tm:0,pass=sc.every(f=>f>.6)&&tex>.05&&tex<.6;
+ IDV.ok=pass?IDV.ok+1:Math.max(0,IDV.ok-2);
+ if(el)el.style.borderColor=pass?'#34d399':'#fff';
+ const t=$('#idvt');if(t)t.textContent=pass?'ตรวจพบบัตร ถือนิ่ง ๆ…':'วางบัตรให้พอดีกรอบ ถือนิ่ง ๆ ระบบจะจับภาพให้อัตโนมัติ';
+ if(IDV.ok>=7)idCapture();
+}
+function idCapture(){
+ if(!IDV)return;const v=IDV.v;if(!v.videoWidth){toast('กล้องยังไม่พร้อม');return}
+ const gd=idGeom(v.videoWidth,v.videoHeight),c=document.createElement('canvas');c.width=Math.round(gd.w);c.height=Math.round(gd.h);
+ c.getContext('2d').drawImage(v,gd.x,gd.y,gd.w,gd.h,0,0,c.width,c.height);
+ IDV_IMG=c.toDataURL('image/jpeg',.9);idStop();IDV_NO='';IDV_DOB='';IDV_PEND=null;const seq=++IDV_SEQ;idReview('read');idOcr(c,seq);
+}
+function idReview(st){IDV_ST=st;
+ const got=[],miss=[],warn=t=>`<div class="bx w mt">${ic('alert',18)}<span>${t}</span></div>`;
+ if(IDV_NO)got.push(`เลขบัตรประชาชน <b>${fmtId(IDV_NO)}</b>`);else miss.push('เลขบัตร');
+ if(IDV_DOB)got.push(`วันเกิด <b>${fmtDob(IDV_DOB)}</b>`);else miss.push('วันเกิด');
+ const m=st==='read'?`<div class="bx i mt"><div class="spin" style="width:18px;height:18px;border-width:3px;margin:2px 0 0;flex:none"></div><span>กำลังอ่านเลขบัตรและวันเกิด… กด “ใช้ภาพนี้” ได้เลย ระบบจะกรอกให้เมื่ออ่านเสร็จ</span></div>`
+  :st==='error'?warn('โหลดตัวอ่านบัตรไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ต หรือใช้ภาพนี้แล้วกรอกเอง')
+  :!got.length?warn('ไม่พบเลขบัตรและวันเกิดในภาพ ภาพอาจไม่ชัดหรือไม่ใช่บัตรประชาชน ถ่ายใหม่ หรือใช้ภาพนี้แล้วกรอกเอง')
+  :`<div class="bx o mt">${ic('check',18)}<span>พบ${got.join(' และ')} ตรวจให้ตรงกับบัตร แล้วกด “ใช้ภาพนี้” ระบบจะกรอกให้</span></div>`+(miss.length?warn(`อ่าน${miss.join('และ')}จากภาพไม่ได้ ถ่ายใหม่ หรือกรอกเองหลังกด “ใช้ภาพนี้”`):'');
+ modal(`<h3>ตรวจสอบภาพบัตร</h3><p class="sub">เลขบัตรและข้อมูลต้องอ่านได้ชัดเจน ไม่สะท้อนแสง</p><img id="idrv" src="${IDV_IMG}" alt="ภาพบัตรประชาชน" style="width:100%;border-radius:12px">${m}<div class="btns"><button class="btn w" data-act="idok">ใช้ภาพนี้</button><button class="btn ol w" data-act="idretry">ถ่ายใหม่</button><button class="btn ghost w" data-act="idclose">ยกเลิก</button></div>`);
+}
+// OCR runs on the device (Tesseract.js, pinned version + SRI); the card image is never uploaded
+function ocrInit(){
+ if(!OCRP)OCRP=new Promise((res,rej)=>{if(window.Tesseract)return res();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js';sc.integrity='sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM';sc.crossOrigin='anonymous';sc.onload=()=>res();sc.onerror=()=>{sc.remove();rej(new Error('ocr load'))};document.head.appendChild(sc)})
+  .then(()=>Tesseract.createWorker('eng')).catch(e=>{OCRP=null;throw e});
+ return OCRP;
+}
+function findThaiId(text){
+ const map={O:'0',o:'0',D:'0',Q:'0',I:'1',l:'1',i:'1','|':'1','!':'1',Z:'2',z:'2',S:'5',s:'5',G:'6',b:'6',T:'7',B:'8',g:'9',q:'9'};
+ for(const line of String(text).split('\n')){
+  const t=line.replace(/[OoDQIli|!ZzSsGbTBgq]/g,c=>map[c]);
+  for(const run of t.match(/\d[\d -]*\d/g)||[]){
+   const d=run.replace(/[ -]/g,'');if(d.length===13&&thaiIdOk(d))return d;
+   for(const m of run.matchAll(/(?:^|[ -])(\d)[ -]?(\d{4})[ -]?(\d{5})[ -]?(\d{2})[ -]?(\d)(?=[ -]|$)/g)){const x=m.slice(1).join('');if(thaiIdOk(x))return x}
+  }
+ }
+ return '';
+}
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+// English month token as read by OCR ("Mar.", "0ct", "Ju1"); one wrong letter is accepted only if it points to a single month
+function monIdx(tok){const t=tok.toLowerCase().replace(/rn/g,'m').replace(/0/g,'o').replace(/[1|!]/g,'l').replace(/5/g,'s').slice(0,3);if(!/^[a-z]{3}$/.test(t))return -1;const i=MON.indexOf(t);if(i>=0)return i;const c=MON.filter(m=>[...m].filter((ch,j)=>ch!==t[j]).length===1);return c.length===1?MON.indexOf(c[0]):-1}
+// Birth date from the English line "Date of Birth 22 Mar. 1957" -> "1957-03-22".
+// Issue and expiry dates use the same format, so outside the birth-date band a date counts only when it follows the "Birth" label.
+// Inside the band, the Thai line gives the Buddhist-era year (2500 = 1957); if it is readable and disagrees, nothing is filled.
+function findDob(text,band){
+ const num=s=>s.replace(/[Oo]/g,'0').replace(/[Il|!]/g,'1').replace(/S/g,'5').replace(/B/g,'8'),today=new Date().toISOString().slice(0,10),all=[];
+ for(const line of String(text).split('\n')){
+  const lw=[...line.matchAll(/[A-Za-z1|!]{4,6}/g)].find(w=>lev(w[0].toLowerCase().replace(/[1|!]/g,'i'),'birth')<=1),labEnd=lw?lw.index+lw[0].length:-1;
+  for(const m of line.matchAll(/(?:^|[^0-9])([0-3OoIl|]?[0-9OoIlSB|])\s*([A-Za-z0][A-Za-z0-9|!]{2,5})\s*[.,:;]?\s*([12Il|][0-9OoIlSB|]{3})(?![0-9])/g)){
+   const d=+num(m[1]),mo=monIdx(m[2]),y=+num(m[3]);if(mo<0||!(d>=1&&d<=31)||y<1900)continue;
+   const iso=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+   if(new Date(iso+'T00:00:00Z').getUTCDate()!==d||iso>today)continue;
+   all.push({iso,y,lab:labEnd>=0&&m.index>=labEnd-1});
+  }
+ }
+ const pick=all.find(c=>c.lab)||(band?all[0]:null);if(!pick)return '';
+ if(band){const be=[...String(text).matchAll(/(?:^|[^0-9])(2[45][0-9]{2})(?![0-9])/g)].map(m=>+m[1]);if(be.length&&!be.includes(pick.y+543))return ''}
+ return pick.iso;
+}
+function idOcr(src,seq){OCRQ=OCRQ.then(()=>idOcrRun(src,seq))}
+async function idOcrRun(src,seq){
+ const r={no:'',dob:''};let st='done';
+ try{
+  const w=await ocrInit(),W=src.width,H=src.height,k=Math.min(3,Math.max(1,900/H));
+  const cut=(x0,y0,x1,y1,rot)=>{const c=document.createElement('canvas');c.width=Math.round(W*(x1-x0)*k);c.height=Math.round(H*(y1-y0)*k);const x=c.getContext('2d');if(rot){x.translate(c.width,c.height);x.rotate(Math.PI)}x.drawImage(src,W*(rot?1-x1:x0),H*(rot?1-y1:y0),W*(x1-x0),H*(y1-y0),0,0,c.width,c.height);return c};
+  // [x0,y0,x1,y1, page mode, birth-date band, upside down]: number band, birth-date band, whole card, then both bands upside down
+  const NB=[0,0,1,.45],DB=[.26,.36,.77,.65];
+  for(const [x0,y0,x1,y1,psm,band,rot] of [[...NB,'6',0,0],[...DB,'6',1,0],[0,0,1,1,'11',0,0],[...NB,'6',0,1],[...DB,'6',1,1]]){
+   if(seq!==IDV_SEQ)return;
+   if((r.no&&r.dob)||(rot&&(r.no||r.dob)))break;
+   await w.setParameters({tessedit_pageseg_mode:psm});
+   const t=(await w.recognize(cut(x0,y0,x1,y1,rot))).data.text;
+   if(!r.no)r.no=findThaiId(t);
+   if(!r.dob)r.dob=findDob(t,band);
+  }
+ }catch(e){st='error'}
+ idOcrDone(seq,r,st);
+}
+function idOcrDone(seq,r,st){
+ if(seq!==IDV_SEQ)return;IDV_NO=r.no;IDV_DOB=r.dob;
+ if($('#idrv')){idReview(st);return}
+ const p=IDV_PEND;IDV_PEND=null;
+ if(!p||cur().s!=='reg1'||S.reg.idImg!==p.img)return;
+ // fill in the background only fields the user has not changed since confirming the photo
+ const got=[],miss=[!r.no&&'เลขบัตร',!r.dob&&'วันเกิด'].filter(Boolean);
+ if(r.no&&S.reg.idno===p.no){S.reg.idno=fmtId(r.no);if(S.regErr)delete S.regErr.idno;got.push('เลขบัตร')}
+ if(r.dob&&S.reg.dob===p.dob){S.reg.dob=r.dob;if(S.regErr)delete S.regErr.dob;got.push('วันเกิด')}
+ if(got.length){render();toast(`กรอก${got.join('และ')}จากภาพให้แล้ว ตรวจให้ตรงกับบัตร`+(miss.length?` · อ่าน${miss.join('และ')}ไม่ได้ กรุณากรอกเอง`:''),'ok')}
+ else if(miss.length)toast(`อ่าน${miss.join('และ')}จากภาพไม่ได้ กรุณากรอกเอง`,'bad');
+}
 function modal(h){$('#modal').innerHTML=h?`<div class="ov" data-ovclose><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`:''}
 let CB=null;
 function confirmBox(t,b,[ok,kind],cb){FV=null;CB=cb;modal(`<h3>${esc(t)}</h3><p class="sub">${b}</p><div class="btns"><button class="btn ${kind||''} w" data-act="cbok">${esc(ok)}</button><button class="btn ol w" data-act="close">ยกเลิก</button></div>`)}
@@ -571,9 +714,9 @@ const FEAT=`<div class="feat"><div><span class="ico">${ic('edit')}</span>บั�
 SCR.welcome=()=>({ob:1,html:`<div class="only-n"><div class="hero"><div class="logo" style="margin:0 auto 8px;width:54px;height:54px;background:#ffffff2e">${ic('heart',30)}</div><h2>WANGJAI</h2><div class="th">วางใจ</div><p>วางแผนชีวิต ฝากความตั้งใจ ส่งต่อสิ่งสำคัญให้คนที่ไว้ใจ</p>${TREE}</div></div><h1 class="t" style="display:none" id="wt">ยินดีต้อนรับ</h1><div class="stk" style="margin-top:auto"><div style="display:block">${FEAT}</div><button class="btn w" data-go="reg0">เริ่มต้นใช้งาน</button><button class="btn ol w" data-go="login">เข้าสู่ระบบ</button><button class="btn ghost w" data-act="skip">ข้ามไปใช้บัญชีตัวอย่าง (เดโม)</button><p class="xs mut ctr">Prototype: DOPA, Face Recognition, OTP, SMS/Push และการตรวจใบมรณะบัตรเป็นการจำลองทั้งหมด</p></div>`});
 SCR.login=()=>({ob:1,html:`${obTop('เข้าสู่ระบบ')}<div class="ctr"><div class="big-ok" style="background:var(--soft);color:var(--p)">${ic('lock',36)}</div><h1 class="t">ใส่รหัส PIN 6 หลัก</h1><p class="mut sm">บัญชีตัวอย่าง: ${esc(ownerName())}</p></div>${otpBox('lp')}<p class="ctr xs mut mt">PIN ปัจจุบันของเดโม: <b>${esc(S.pin)}</b></p><p class="ctr sm" id="lperr" style="color:var(--bad)"></p><div class="stk mt"><button class="btn w" data-act="login">เข้าสู่ระบบ</button></div>`});
 SCR.reg0=()=>{const r=S.reg,e=S.regErr||{};const fi=(k,l,t,ph)=>`<label class="fld ${e[k]?'err':''}"><span>${l} <i>*</i></span><input type="${t}" data-reg="${k}" value="${esc(r[k])}" placeholder="${ph||''}">${e[k]?`<small class="em">${e[k]}</small>`:''}</label>`;
- return{ob:1,html:`${obTop('ลงทะเบียน')}<p class="mut sm" style="margin-top:0">ข้อมูลสมมติถูกกรอกไว้ให้แล้ว แก้ไขได้ตามต้องการ</p>${fi('name','ชื่อ-นามสกุล','text')}${fi('phone','เบอร์โทรศัพท์มือถือ','tel')}${fi('email','อีเมล','email')}<div class="fld ${e.terms?'err':''}"><div class="opts" style="flex-direction:column">${opt('reg.terms','ยอมรับข้อกำหนดการใช้งาน (Terms of Service)',r.terms,1)}${opt('reg.pdpa','ยินยอมให้เก็บและใช้ข้อมูลส่วนบุคคล ข้อมูลสุขภาพ และข้อมูลชีวมิติ ตามวัตถุประสงค์ที่แจ้ง (PDPA)',r.pdpa,1)}</div>${e.terms?`<small class="em">${e.terms}</small>`:''}</div><div class="bx i sm">${ic('info',18)}<span>ข้อมูลสุขภาพและชีวมิติเป็นข้อมูลอ่อนไหว ใช้เพื่อยืนยันตัวตนและส่งต่อตามความประสงค์ของคุณเท่านั้น ถอนความยินยอมหรือขอลบข้อมูลได้ตามกฎหมาย</span></div><div class="stk mt"><button class="btn w" data-act="reg0">ถัดไป</button></div>`}};
-SCR.reg1=()=>{const sc=S.scan;return{ob:1,html:`${obTop('ลงทะเบียน',1)}<h1 class="t ctr" style="font-size:20px">ยืนยันตัวตนด้วยบัตรประชาชน</h1><div class="idc"><b style="font-size:12px">บัตรประจำตัวประชาชน</b><div style="font-size:10px">Thai National ID Card</div><div class="ln" style="width:60%;margin-top:14px"></div><div class="ln" style="width:45%"></div><div class="chipm"></div><div class="ph">${ic('user',30)}</div></div>${sc==='loading'?`<div class="ctr"><div class="spin"></div><p class="sm mut">กำลังอ่านข้อมูลจากบัตร (จำลอง)…</p></div>`:sc==='done'?`<div class="card"><div class="vrow"><span>ชื่อ-นามสกุล</span><b>${esc(S.reg.name)}</b></div><div class="vrow"><span>เลขประจำตัวประชาชน</span><b>1-2345-xxxxx-xx-3</b></div><div class="vrow" style="border:0"><span>วันเดือนปีเกิด</span><b>19 พ.ค. 2536</b></div></div><div class="stk mt"><button class="btn w" data-go="reg2">ตรวจสอบข้อมูลกับ DOPA</button></div>`:`<ul class="rules" style="margin-left:20px">${[['idcard','สแกนบัตรประชาชน'],['shield','ตรวจสอบข้อมูลกับ DOPA'],['mobile','ยืนยันเบอร์มือถือ'],['key','ตั้งรหัส PIN']].map(([i,t])=>`<li style="color:var(--ink)">${ic(i,18)} ${t}</li>`).join('')}</ul><div class="stk mt"><button class="btn w" data-act="scan">${ic('idcard',20)} สแกนบัตรประชาชน</button></div>`}`}};
-SCR.reg2=()=>{const d=S.dopa;return{ob:1,html:`${obTop('ลงทะเบียน',2)}${d==='fail'?`<div class="big-no">${ic('x',40)}</div><h1 class="t ctr">ข้อมูลไม่ตรงกับฐานข้อมูล</h1><p class="ctr mut">กรุณาตรวจสอบบัตรและสแกนใหม่อีกครั้ง หากยังไม่ผ่าน ติดต่อเจ้าหน้าที่</p><div class="stk mt"><button class="btn w" data-act="dopa">ตรวจสอบอีกครั้ง</button></div>`:d==='ok'?`<div class="big-ok">${ic('check',44)}</div><h1 class="t ctr">ตรวจสอบข้อมูลสำเร็จ</h1><p class="ctr mut sm">(DOPA — ผลจำลอง)</p><div class="card"><div class="vrow"><span>ชื่อ-นามสกุล</span><b>${esc(S.reg.name)}</b></div><div class="vrow"><span>เลขประจำตัวประชาชน</span><b>1-2345-xxxxx-xx-3</b></div><div class="vrow" style="border:0"><span>วันเดือนปีเกิด</span><b>19 พ.ค. 2536</b></div></div><div class="bx o sm mt">${ic('check',18)}<span>ข้อมูลตรงตามฐานข้อมูลกรมการปกครอง (จำลอง)</span></div><div class="stk mt"><button class="btn w" data-go="reg3">ถัดไป</button></div>`:`<div class="ctr" style="padding:40px 0"><div class="spin"></div><p class="mut">กำลังตรวจสอบกับ DOPA (จำลอง)…</p><button class="btn ghost sm" data-act="dopafail">จำลองกรณีข้อมูลไม่ตรง</button></div>`}`,after:()=>{if(!d){clearTimeout(S._dt);S._dt=setTimeout(()=>{if(cur().s==='reg2'&&!S.dopa){S.dopa='ok';log('ระบบ','auth','ตรวจสอบข้อมูลบัตรกับ DOPA — ผ่าน (จำลอง)');render()}},1600)}}}};
+ return{ob:1,html:`${obTop('ลงทะเบียน')}<p class="mut sm" style="margin-top:0">กรอกข้อมูลจริงของคุณ</p>${fi('name','ชื่อ-นามสกุล','text')}${fi('phone','เบอร์โทรศัพท์มือถือ','tel')}${fi('email','อีเมล','email')}<div class="fld ${e.terms?'err':''}"><div class="opts" style="flex-direction:column">${opt('reg.terms','ยอมรับข้อกำหนดการใช้งาน (Terms of Service)',r.terms,1)}${opt('reg.pdpa','ยินยอมให้เก็บและใช้ข้อมูลส่วนบุคคล ข้อมูลสุขภาพ และข้อมูลชีวมิติ ตามวัตถุประสงค์ที่แจ้ง (PDPA)',r.pdpa,1)}</div>${e.terms?`<small class="em">${e.terms}</small>`:''}</div><div class="bx i sm">${ic('info',18)}<span>ข้อมูลสุขภาพและชีวมิติเป็นข้อมูลอ่อนไหว ใช้เพื่อยืนยันตัวตนและส่งต่อตามความประสงค์ของคุณเท่านั้น ถอนความยินยอมหรือขอลบข้อมูลได้ตามกฎหมาย</span></div><div class="stk mt"><button class="btn w" data-act="reg0">ถัดไป</button></div>`}};
+SCR.reg1=()=>{const r=S.reg,e=S.regErr||{};return{ob:1,html:`${obTop('ลงทะเบียน',1)}<h1 class="t ctr" style="font-size:20px">ยืนยันตัวตนด้วยบัตรประชาชน</h1><p class="mut sm ctr">สแกนบัตรด้วยกล้อง ระบบจะกรอกเลขบัตรและวันเกิดให้ ตรวจให้ตรงกับบัตรก่อนไปต่อ</p>${r.idImg?`<img src="${r.idImg}" alt="ภาพบัตรประชาชน" style="width:100%;max-width:320px;display:block;margin:0 auto 10px;border-radius:12px">`:`<div class="idc"><b style="font-size:12px">บัตรประจำตัวประชาชน</b><div style="font-size:10px">Thai National ID Card</div><div class="ln" style="width:60%;margin-top:14px"></div><div class="ln" style="width:45%"></div><div class="chipm"></div><div class="ph">${ic('user',30)}</div></div>`}<div class="${e.img?'fld err':''}"><button class="btn ${r.idImg?'ol':''} w" data-act="idscan">${ic('idcard',20)} ${r.idImg?'สแกนบัตรใหม่':'สแกนบัตรด้วยกล้อง'}</button>${e.img?`<small class="em">${e.img}</small>`:''}</div><label class="fld ${e.idno?'err':''}"><span>เลขประจำตัวประชาชน <i>*</i></span><input type="text" inputmode="numeric" maxlength="17" data-reg="idno" value="${esc(r.idno)}" placeholder="x-xxxx-xxxxx-xx-x">${e.idno?`<small class="em">${e.idno}</small>`:''}</label><label class="fld ${e.dob?'err':''}"><span>วันเดือนปีเกิด <i>*</i></span><input type="date" data-reg="dob" value="${esc(r.dob)}" max="${new Date().toISOString().slice(0,10)}">${e.dob?`<small class="em">${e.dob}</small>`:''}</label><div class="stk mt"><button class="btn w" data-act="reg1">ตรวจสอบข้อมูลกับ DOPA</button></div>`}};
+SCR.reg2=()=>{const d=S.dopa;return{ob:1,html:`${obTop('ลงทะเบียน',2)}${d==='fail'?`<div class="big-no">${ic('x',40)}</div><h1 class="t ctr">ข้อมูลไม่ตรงกับฐานข้อมูล</h1><p class="ctr mut">กรุณาตรวจสอบบัตรและสแกนใหม่อีกครั้ง หากยังไม่ผ่าน ติดต่อเจ้าหน้าที่</p><div class="stk mt"><button class="btn w" data-act="dopa">ตรวจสอบอีกครั้ง</button></div>`:d==='ok'?`<div class="big-ok">${ic('check',44)}</div><h1 class="t ctr">ตรวจสอบข้อมูลสำเร็จ</h1><p class="ctr mut sm">(DOPA — ผลจำลอง)</p><div class="card"><div class="vrow"><span>ชื่อ-นามสกุล</span><b>${esc(S.reg.name)}</b></div><div class="vrow"><span>เลขประจำตัวประชาชน</span><b>${esc(maskId('บัตรประชาชน',S.reg.idno))}</b></div><div class="vrow" style="border:0"><span>วันเดือนปีเกิด</span><b>${esc(fmtDob(S.reg.dob))}</b></div></div><div class="bx o sm mt">${ic('check',18)}<span>ข้อมูลตรงตามฐานข้อมูลกรมการปกครอง (จำลอง)</span></div><div class="stk mt"><button class="btn w" data-go="reg3">ถัดไป</button></div>`:`<div class="ctr" style="padding:40px 0"><div class="spin"></div><p class="mut">กำลังตรวจสอบกับ DOPA (จำลอง)…</p><button class="btn ghost sm" data-act="dopafail">จำลองกรณีข้อมูลไม่ตรง</button></div>`}`,after:()=>{if(!d){clearTimeout(S._dt);S._dt=setTimeout(()=>{if(cur().s==='reg2'&&!S.dopa){S.dopa='ok';log('ระบบ','auth','ตรวจสอบข้อมูลบัตรกับ DOPA — ผ่าน (จำลอง)');render()}},1600)}}}};
 SCR.reg3=()=>({ob:1,html:`${obTop('ลงทะเบียน',3)}<div class="ctr"><div class="big-ok" style="background:var(--soft);color:var(--p)">${ic('mobile',38)}</div><h1 class="t">กรอกรหัส OTP</h1><p class="mut sm">ที่ส่งไปยังเบอร์ ${esc(S.reg.phone)}</p></div>${otpBox('ro',S.otpErr)}<p class="ctr sm" style="color:var(--bad);min-height:1.4em">${S.otpErr||''}</p><p class="ctr sm mut">ไม่ได้รับรหัส? <span id="rs">ส่งอีกครั้ง (<b id="cd">58</b>s)</span></p><p class="ctr xs mut">รหัสจำลองสำหรับเดโม: <b>123456</b></p><div class="stk mt"><button class="btn w" data-act="otp">ถัดไป</button></div>`,after:()=>{let n=58;otpT=setInterval(()=>{n--;const el=$('#cd');if(!el){clearInterval(otpT);return}if(n<=0){clearInterval(otpT);$('#rs').innerHTML='<button class="btn ghost sm" data-act="resend">ส่งอีกครั้ง</button>'}else el.textContent=n},1000);setTimeout(()=>$('#ro input')?.focus(),50)}});
 SCR.reg4=()=>({ob:1,html:`${obTop('ลงทะเบียน',4)}<div class="ctr"><div class="big-ok" style="background:var(--soft);color:var(--p)">${ic('lock',36)}</div><h1 class="t">ตั้งรหัส PIN 6 หลัก</h1><p class="mut sm">สำหรับเข้าใช้งานแอป</p></div><div class="pinr" id="p1">${[...Array(6)].map(()=>'<input type="password" inputmode="numeric" maxlength="1" aria-label="PIN">').join('')}</div><p class="ctr sm mt">ยืนยันรหัส PIN อีกครั้ง</p><div class="pinr" id="p2">${[...Array(6)].map(()=>'<input type="password" inputmode="numeric" maxlength="1" aria-label="ยืนยัน PIN">').join('')}</div><ul class="rules" id="prl"><li data-r="len">${ic('check',16)} PIN 6 หลัก</li><li data-r="weak">${ic('check',16)} ไม่ใช้เลขเรียงหรือเลขซ้ำที่คาดเดาง่าย</li><li data-r="eq">${ic('check',16)} รหัสทั้งสองช่องตรงกัน</li></ul><div class="stk"><button class="btn w" data-act="pin" id="pinb" disabled>สร้างบัญชี</button></div>`,after:()=>setTimeout(()=>$('#p1 input')?.focus(),50)});
 SCR.face=()=>{const m=S.enroll||'intro';return{ob:1,html:`${obTop('ลงทะเบียนใบหน้า')}<p class="ctr mut sm" style="margin-top:0">Face Enrollment — ใช้ยืนยันตัวตนทุกครั้งที่บันทึกข้อมูล</p><div class="facebox ${m==='scan'?'scan':m==='fail'?'no':''}">${FACE}<div class="ln"></div></div>${m==='scan'?`<p class="ctr sm" id="enx">กำลังตรวจ Liveness — กะพริบตาช้า ๆ…</p>`:m==='fail'?`<div class="bx e">${ic('alert',18)}<span>ลงทะเบียนใบหน้าไม่สำเร็จ กรุณาอยู่ในที่มีแสงเพียงพอและมองกล้องตรง ๆ แล้วลองใหม่</span></div>`:`<div class="tips"><div>${ic('eye',22)}มองกล้องตรง</div><div>${ic('glasses',22)}ไม่สวมแว่นกันแดด</div><div>${ic('sun',22)}อยู่ในที่มีแสงเพียงพอ</div></div><div class="ctr"><span class="xs mut">ผลจำลอง</span><div class="filt" style="justify-content:center;margin-top:6px"><button class="${S.enSim!=='fail'?'on':''}" data-act="ensim" data-v="pass">ผ่าน</button><button class="${S.enSim==='fail'?'on':''}" data-act="ensim" data-v="fail">ไม่ผ่าน</button></div></div>`}${m!=='scan'?`<div class="stk mt"><button class="btn w" data-act="enroll">${ic('face',20)} ${m==='fail'?'ลองอีกครั้ง':'สแกนใบหน้า'}</button></div>`:''}<p class="xs mut ctr mt">ระบบจริงควรเก็บเป็น Face Template ที่เข้ารหัส ไม่เก็บภาพใบหน้าดิบเกินจำเป็น</p>`}};
@@ -682,14 +825,15 @@ const ACT={
  login(){const v=otpVal('lp');if(v===S.pin){S.onboarded=true;log('เจ้าของบัญชี','auth','เข้าสู่ระบบด้วย PIN — สำเร็จ');rootTo('dash')}else{$('#lperr').textContent='รหัส PIN ไม่ถูกต้อง';document.querySelectorAll('#lp input').forEach(i=>i.value='');$('#lp input').focus()}},
  lock(){S.nav.owner=[{s:'login'}];F=null;render()},
  reg0(){const r=S.reg,e={};if(!r.name.trim())e.name='จำเป็นต้องกรอก';if(!/^0\d{8,9}$/.test(r.phone.replace(/[\s-]/g,'')))e.phone='รูปแบบเบอร์โทรไม่ถูกต้อง';if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email))e.email='รูปแบบอีเมลไม่ถูกต้อง';if(!r.terms||!r.pdpa)e.terms='ต้องยอมรับข้อกำหนดและให้ความยินยอมก่อน';S.regErr=e;if(Object.keys(e).length)return render();S.scan=null;go('reg1')},
- scan(){S.scan='loading';render();setTimeout(()=>{S.scan='done';log('ระบบ','auth','อ่านข้อมูลบัตรประชาชน (จำลอง)');if(cur().s==='reg1')render()},1400)},
+ idscan(){idScanOpen()},idshot(){idCapture()},idclose(){idStop();IDV_SEQ++;IDV_PEND=null;modal('')},idretry(){idScanOpen()},idok(){const st=IDV_ST;S.reg.idImg=IDV_IMG;if(S.regErr)delete S.regErr.img;if(st==='done'){if(IDV_NO){S.reg.idno=fmtId(IDV_NO);if(S.regErr)delete S.regErr.idno}if(IDV_DOB){S.reg.dob=IDV_DOB;if(S.regErr)delete S.regErr.dob}}IDV_PEND=st==='read'?{img:IDV_IMG,no:S.reg.idno,dob:S.reg.dob}:null;IDV_IMG='';log('เจ้าของบัญชี','auth','สแกนบัตรประชาชนด้วยกล้อง'+(st==='done'&&(IDV_NO||IDV_DOB)?' — อ่านข้อมูลจากบัตรอัตโนมัติ':''));modal('');render()},
+ reg1(){const r=S.reg,e={},d=r.idno.replace(/\D/g,'');if(!thaiIdOk(d))e.idno='เลขบัตรประชาชนไม่ถูกต้อง (ต้องมี 13 หลักและเลขตรวจสอบถูกต้อง)';else r.idno=fmtId(d);if(!r.dob||r.dob>new Date().toISOString().slice(0,10))e.dob='กรุณาระบุวันเกิดที่ถูกต้อง';if(!r.idImg)e.img='กรุณาสแกนบัตรประชาชนด้วยกล้องก่อน';S.regErr=e;if(Object.keys(e).length)return render();S.dopa=null;go('reg2')},
  dopa(){S.dopa=null;render()},dopafail(){clearTimeout(S._dt);S.dopa='fail';log('ระบบ','auth','ตรวจสอบกับ DOPA — ไม่ผ่าน (จำลอง)');render()},
  otp(){if(otpVal('ro')==='123456'){S.otpErr='';log('ระบบ','auth','ยืนยันเบอร์โทรด้วย OTP — สำเร็จ (จำลอง)');go('reg4')}else{S.otpErr='รหัส OTP ไม่ถูกต้อง กรุณาลองใหม่';render()}},
  resend(){toast('ส่งรหัส OTP ใหม่แล้ว (จำลอง)');render()},
  pin(){S.pin=[...document.querySelectorAll('#p1 input')].map(i=>i.value).join('');log('เจ้าของบัญชี','auth','ตั้งรหัส PIN สำเร็จ');S.enroll='intro';go('face')},
  ensim(el){S.enSim=el.dataset.v;render()},
  enroll(){S.enroll='scan';render();setTimeout(()=>{if(S.enSim==='fail'){S.enroll='fail';log('เจ้าของบัญชี','auth','ลงทะเบียนใบหน้า — ไม่สำเร็จ')}else{log('เจ้าของบัญชี','auth','ลงทะเบียนใบหน้า (Face Enrollment) + Liveness — สำเร็จ');S.enroll='intro';stack().push({s:'regdone'})}render()},2400)},
- enter(){S.onboarded=true;const n=S.reg.name.trim();if(n){S.data.personal.name=n;S.data.personal.phone=S.reg.phone;S.data.personal.email=S.reg.email}rootTo('dash')},
+ enter(){S.onboarded=true;const n=S.reg.name.trim();if(n){S.data.personal.name=n;S.data.personal.phone=S.reg.phone;S.data.personal.email=S.reg.email;S.data.personal.idno=S.reg.idno;S.data.personal.dob=S.reg.dob}rootTo('dash')},
  save:()=>saveForm(),
  close(){FV=null;modal('')},cbok(){modal('');const c=CB;CB=null;c&&c()},
  fvsim(el){FV.sim=el.dataset.v;renderFV()},fvscan:()=>fvScan(),fvretry:()=>fvScan(),
