@@ -2,6 +2,9 @@ import type { SectionDef, SectionKey } from '@/types/schema';
 import { DIS, DOCT, LST, UNDECIDED, YN3 } from './options';
 import type { Ctx } from '@/types/schema';
 
+/** When a last message opens for its recipients. Order matters: see `lib/last-memory.ts`. */
+export const RELEASE_WHEN = ['หลังคำขอได้รับอนุมัติ', 'ครบ 1 ปีหลังเสียชีวิต', 'วันสำคัญที่ระบุในข้อความ'] as const;
+
 const is =
   (k: string, v: string) =>
   (c: Ctx): boolean =>
@@ -333,14 +336,17 @@ export const SECTIONS: Record<SectionKey, SectionDef> = {
         fields: [
           { k: 'to', l: 'ถึง (ครอบครัว คู่สมรส บุตร เพื่อน)', t: 'text', req: true },
           { k: 'body', l: 'ข้อความ', t: 'textarea', req: true, full: true },
-          { k: 'media', l: 'ไฟล์เสียง/วิดีโอ (ถ้ามี)', t: 'file' },
+          { k: 'media', l: 'ไฟล์เสียง/วิดีโอ (ถ้ามี)', t: 'file', accept: 'audio/*,video/*' },
+          { k: 'when', l: 'เปิดเผยเมื่อ', t: 'select', opts: [...RELEASE_WHEN] },
+          { k: 'on', l: 'วันที่เปิดเผย', t: 'date', req: true, show: is('when', RELEASE_WHEN[2]) },
           {
-            k: 'when',
-            l: 'เปิดเผยเมื่อ',
-            t: 'select',
-            opts: ['หลังคำขอได้รับอนุมัติ', 'ครบ 1 ปีหลังเสียชีวิต', 'วันสำคัญที่ระบุในข้อความ'],
+            k: 'see',
+            l: 'ผู้มีสิทธิ์เห็น',
+            t: 'contacts',
+            req: true,
+            full: true,
+            hint: 'เฉพาะผู้รับรู้ที่เลือกจะเห็นข้อความนี้ และเห็นได้หลังคำขอ Legacy ได้รับอนุมัติเท่านั้น',
           },
-          { k: 'see', l: 'ผู้มีสิทธิ์เห็น', t: 'contacts', full: true },
         ],
       },
     ],

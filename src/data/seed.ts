@@ -25,6 +25,7 @@ export function createSeed(): DemoDomainState {
     actAs: c1,
     failSms: false,
     legacy: false,
+    clockShift: 0,
     reg: { name: 'วางใจ ใจดี', phone: '081-234-5678', email: 'wangjai@example.com', terms: false, pdpa: false },
     contacts: [
       {
@@ -143,7 +144,24 @@ export function createSeed(): DemoDomainState {
           },
         ],
       },
-      legacy: {},
+      legacy: {
+        story: 'ขอบคุณที่อยู่ข้างกันมาตลอด ชีวิตนี้มีความสุขเพราะทุกคน',
+        msgs: [
+          {
+            to: 'คุณสมใจ คู่ชีวิตของฉัน',
+            body: 'ขอบคุณที่ดูแลกันมาทุกวัน อย่าเศร้านานนะ ดูแลสุขภาพและใช้ชีวิตให้มีความสุขแทนฉันด้วย',
+            media: { name: 'ถึงสมใจ.mp4' },
+            when: 'หลังคำขอได้รับอนุมัติ',
+            see: [c1],
+          },
+          {
+            to: 'สมชาย ลูกรัก',
+            body: 'ครบหนึ่งปีแล้ว พ่อภูมิใจในตัวลูกเสมอ ดูแลแม่ให้ดี และอย่าลืมทำสิ่งที่ลูกรัก',
+            when: 'ครบ 1 ปีหลังเสียชีวิต',
+            see: [c2],
+          },
+        ],
+      },
     },
     meta: {
       personal: { status: 'Completed', updated: ago(12) },
@@ -151,11 +169,13 @@ export function createSeed(): DemoDomainState {
       care: { status: 'Draft', updated: ago(6) },
       assets: { status: 'Completed', updated: ago(8) },
       docs: { status: 'Completed', updated: ago(9) },
+      legacy: { status: 'Completed', updated: ago(5) },
     },
     disclosure: Object.fromEntries(CATEGORIES.map((c) => [c.key, true])) as Record<CategoryKey, boolean>,
     hist: {},
     requests: [],
     scanSession: [],
+    toolCalls: [],
     notis: [
       {
         id: 'n0',

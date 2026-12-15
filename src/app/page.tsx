@@ -1,5 +1,7 @@
-import { HomeScreen } from '@/features/home/HomeScreen';
+import { redirect } from 'next/navigation';
+import { initialPaths } from '@/config/navigation';
 
-export default function HomePage() {
-  return <HomeScreen />;
+/** The app always opens on the owner welcome screen. */
+export default function RootPage() {
+  redirect(initialPaths.owner);
 }

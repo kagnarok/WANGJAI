@@ -54,10 +54,16 @@ export function Screen({ title, subtitle, backHref, children }: ScreenProps) {
               <Icon name="left" />
             </button>
           )}
-          <div>
+          <div className="wt">
             <h1>{title}</h1>
             {subtitle && <div className="sub">{subtitle}</div>}
           </div>
+          {bellHref && (
+            <button className="hb" aria-label="แจ้งเตือน" onClick={() => nav.root(bellHref)}>
+              <Icon name="bell" />
+              {role === 'owner' && failed > 0 && <span className="dot">{failed}</span>}
+            </button>
+          )}
         </div>
         <div className="page">{children}</div>
       </div>

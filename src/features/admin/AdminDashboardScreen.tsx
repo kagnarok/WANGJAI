@@ -42,7 +42,7 @@ export function AdminDashboardScreen() {
       </div>
       {rows.length ? (
         rows.map((r) => (
-          <button key={r.id} className="rowl" onClick={() => nav.push(`/admin/requests/${r.id}`)}>
+          <button key={r.id} className="rowl" onClick={() => nav.push(`/admin/requests/view?id=${encodeURIComponent(r.id)}`)}>
             <span className="ico">
               <Icon name="file" size={22} />
             </span>

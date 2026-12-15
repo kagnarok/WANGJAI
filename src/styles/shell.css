@@ -209,6 +209,124 @@
   cursor: pointer;
   flex: none;
 }
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.split > * {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+/* Owner portal pieces (screens 08–14, Figma Desktop/08–14) */
+.split .card + .card {
+  margin-top: 0;
+}
+.hello.lt {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.hello.lt .av {
+  background: var(--soft);
+  box-shadow: none;
+}
+.hello.lt .chip.c-blue {
+  background: var(--blueb);
+  color: var(--blue);
+}
+.hl-name {
+  display: block;
+  font-size: 21px;
+  line-height: 1.3;
+}
+.hl-pg {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--row);
+}
+.hl-pg .pb {
+  margin-top: 8px;
+  background: var(--soft);
+}
+.hello.lt .hl-pg .pb i {
+  background: var(--grad);
+}
+.hl-pct {
+  font-size: 24px;
+  color: var(--p);
+}
+.sc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.sc-list .rowl + .rowl {
+  margin-top: 0;
+}
+.rowl.big {
+  padding: 16px 18px;
+  border-radius: 18px;
+  gap: 14px;
+}
+.rowl.big .ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--tile);
+}
+.rowl.big .tx b {
+  font-size: 16px;
+}
+.rowl.tint {
+  background: var(--row);
+  border-color: transparent;
+}
+.rowl.tint:hover {
+  border-color: var(--pline);
+}
+.ico.tl2 {
+  background: var(--tile);
+}
+.split > .lst {
+  gap: 10px;
+  padding: 18px;
+}
+.lst .rowl + .rowl {
+  margin-top: 0;
+}
+.add-dash {
+  min-height: 60px;
+  border: 1.5px dashed var(--pline);
+  border-radius: 18px;
+  font-size: 16px;
+}
+.tl.fill .num {
+  background: var(--p);
+  color: #fff;
+}
+.ill-tile {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, var(--soft), var(--blueb));
+}
+.ill-tile .hero-art {
+  margin: 0 auto;
+  mix-blend-mode: multiply;
+}
+.scan-card {
+  background: linear-gradient(90deg, var(--soft), var(--blueb));
+  border-color: var(--pline);
+}
+.scan-card .ico {
+  background: var(--card);
+}
 @container app (min-width:860px) {
   .shell {
     grid-template-columns: 250px minmax(0, 1fr);
@@ -220,10 +338,108 @@
   .hdr {
     display: none;
   }
+  /* Desktop header band (Figma: Desktop/08–14). Content overlaps its lower edge. */
   .whdr {
     display: flex;
+    max-width: none;
+    margin: 0;
+    padding: 28px max(40px, calc((100% - 1100px) / 2)) 56px;
+    background: var(--hband);
+    color: #fff;
+  }
+  .whdr .wt {
+    flex: 1;
+  }
+  .whdr h1 {
+    font-size: 26px;
+  }
+  .whdr .sub {
+    color: #fff;
+    opacity: 0.9;
+  }
+  .whdr .wback {
+    border: 0;
+    background: #ffffff33;
+    color: #fff;
+  }
+  .whdr .hb {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: #ffffff33;
+  }
+  .whdr .hb .dot {
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    line-height: 18px;
+    color: #fff;
+  }
+  .whdr button:focus-visible {
+    outline-color: #fff;
   }
   .page {
-    padding: 18px 28px 40px;
+    position: relative;
+    max-width: 1180px;
+    margin-top: -28px;
+    padding: 0 40px 40px;
+  }
+  .side {
+    padding: 24px 16px;
+  }
+  .nav {
+    gap: 6px;
+  }
+  .who {
+    background: var(--row);
+  }
+  .hello.lt {
+    padding: 28px;
+  }
+  .hello.lt .hl-av {
+    width: 80px !important;
+    height: 80px !important;
+  }
+  .hl-name {
+    font-size: 26px;
+  }
+  .hl-pg {
+    margin-top: 18px;
+    padding: 16px 18px;
+  }
+  .hl-pct {
+    font-size: 26px;
+  }
+  .rowl.big {
+    padding: 18px 20px;
+  }
+  .rowl.big .ico {
+    width: 52px;
+    height: 52px;
+  }
+  .rowl.big .tx b {
+    font-size: 17px;
+  }
+  .split > .lst {
+    padding: 20px;
+  }
+  .ill-tile {
+    padding: 24px;
+  }
+  /* Form meta line sits on the header band */
+  .page > .fhead:first-child,
+  .page > .fhead:first-child .mut {
+    color: #fff;
+  }
+  .split {
+    gap: 24px;
+  }
+}
+/* Main column + 376px aside once there is room for both (sidebar 250px + 2 columns) */
+@container app (min-width:1100px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr) 376px;
+    align-items: start;
   }
 }

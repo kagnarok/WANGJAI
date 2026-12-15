@@ -29,7 +29,7 @@ export function PinScreen() {
 
   return (
     <>
-      <OnboardingTop title="ตั้งรหัส PIN" icon="lock" backHref="/owner/register/otp" />
+      <OnboardingTop title="ตั้งรหัส PIN" icon="lock" step={4} backHref="/owner/register/otp" />
       <div className="ctr">
         <Art name="pin" width={72} className="hero-art" />
         <h2 style={{ fontSize: 18, fontWeight: 700 }}>ตั้งรหัส PIN 6 หลัก</h2>

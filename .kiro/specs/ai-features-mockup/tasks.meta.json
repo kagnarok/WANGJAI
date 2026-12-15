@@ -1,0 +1,356 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2.1 สร้าง `src/mcp/types.ts`, `src/mcp/schema.ts` (validator แบบย่อ: type, required, enum, items), `src/mcp/registry.ts` และ `invokeTool` / `listTools` ใน `src/mcp/client.ts` ตอบ `-32601` เมื่อไม่พบ tool, `isError` เมื่อ input ผิด และจับ exception ของ handler": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912234
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314944681
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315146878
+      }
+    ],
+    "2.2 เพิ่ม `callTool(name, args, contextId)` ที่หน่วงตาม `delayMs` (1000–3000) เพิ่ม `toolCalls` (สูงสุด 50) และ action `addToolCall` ใน Demo_Store บันทึก Audit_Log kind `ai` ด้วย `summarize` และล้างค่าใน `createSeed`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912266
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315169717
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315288724
+      }
+    ],
+    "2.3 ย้าย `DemoBadge` ไป `src/components/ui/DemoBadge.tsx` และสร้าง `src/features/shared/ToolCallInspector.tsx` แสดง JSON-RPC request/response ตาม `contextId`, ปุ่มดูรายชื่อ tool และ Demo_Badge พร้อม CSS ใน `src/styles/components.css`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912296
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315312726
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315442546
+      }
+    ],
+    "3.1 เพิ่ม tool `document.extract_assets` ใน `src/mcp/tools/document.ts` ที่เรียก `extractFromFile` และตอบ `{ status: 'unreadable' }` เมื่อไม่พบไฟล์": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912368
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315321021
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315443137
+      }
+    ],
+    "3.2 เปลี่ยน `AssetScanScreen` ให้ใช้ `await callTool(...)` แทน `setTimeout` เช็ก mount ก่อน setState แสดง `ToolCallInspector` ในขั้น review และ unreadable และจัดการกรณี `isError`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912402
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315461236
+      },
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797316142304
+      }
+    ],
+    "4. Checkpoint: ผู้ใช้ตรวจตัวจำลอง MCP และฟีเจอร์ 1 รัน `npm run typecheck`, `npm run build` และ `npm test` (ถ้าติดตั้งแล้ว)": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912435
+      }
+    ],
+    "5.1 เพิ่ม dependency `@vladmandic/face-api`, script `scripts/copy-face-models.mjs` ที่คัดลอก model 3 ชุดไป `public/models/face/` ผ่าน `postinstall` และตรวจว่า `npm run build` ไม่ดึงไฟล์จาก CDN": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912476
+      }
+    ],
+    "5.2 สร้าง `src/lib/face/match.ts` (`euclid`, `meanDescriptor`, `bestDistance`, `distanceToScore`, `FACE_THRESHOLD`, `decideFace`), `liveness.ts` (eye aspect ratio, blink, yaw, turn) และ `src/lib/login-attempts.ts`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912507
+      }
+    ],
+    "5.3 สร้าง `src/lib/face/crypto.ts` (AES-GCM encrypt/decrypt descriptor) และ `template-store.ts` (IndexedDB `wangjai-face`, key non-extractable, `hasTemplate`, `saveTemplate`, `loadTemplate`, `deleteTemplate`) ให้ข้อมูลเสียหรือ IndexedDB ใช้ไม่ได้ถือว่าไม่มี Face_Template": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912535
+      }
+    ],
+    "5.4 สร้าง `src/lib/face/engine.ts` (`faceSupport`, `loadModels` แบบ dynamic import, `scan` พร้อม challenge สุ่ม ปิดกล้องทุก track เมื่อจบหรือ abort) โดยไม่บันทึกภาพ": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912578
+      }
+    ],
+    "5.5 เพิ่ม tool `face.verify` ใน `src/mcp/tools/face.ts` (subject owner คิดคะแนนจาก distance, subject contact คืนคะแนนจาก fixture ตาม liveness, รองรับ `override`)": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912620
+      }
+    ],
+    "5.6 สร้าง hook `useFaceCheck` และปรับ `FaceVerification` (owner) กับ `FaceEnrollmentScreen` ให้เปิดกล้องจริง แสดงภาพสดในกรอบ ขอความยินยอมแล้วบันทึก Face_Template ครั้งแรก แสดง Face_Score และ inspector ใช้ Simulated_Face_Mode เมื่อกล้องหรือ model ใช้ไม่ได้ ผู้ใช้ไม่ยินยอม หรือมี override ใน `sim-store` (เพิ่ม `faceLogin`) และคงทางสำรอง OTP / Manual": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912660
+      }
+    ],
+    "5.7 เพิ่มการ์ด \"ใบหน้าที่บันทึกไว้บนเครื่องนี้\" ใน `AccessScreen` พร้อมปุ่มลบ ให้ `resetDemo` ลบ Face_Template และเขียน audit การบันทึก/ลบโดยไม่มีค่า descriptor": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912692
+      }
+    ],
+    "5.8 ปรับ `LoginScreen` ให้ใช้ใบหน้าเป็นวิธีหลักเมื่อมี Face_Template ปุ่ม \"ใช้ PIN แทน\" แสดงคะแนนและครั้งที่เหลือ ล็อกหลังไม่ผ่าน 3 ครั้งแล้วให้ใช้ PIN หรือ OTP เสนอให้ลงทะเบียนใบหน้าเมื่อยังไม่มี และเขียน audit วิธีและผล": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912719
+      }
+    ],
+    "5.9 อัปเดต `resources/requirements/ai-features.md` ว่าการเทียบใบหน้าของ Owner ทำจริงบนเครื่อง ไม่มี database และอัปเดต override ใหม่ใน `src/lib/sim-bridge.ts`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912756
+      }
+    ],
+    "6. Checkpoint: ผู้ใช้ตรวจการสแกนใบหน้าจริงบน localhost และมือถือผ่าน https การลบใบหน้า และการเข้าสู่ระบบ รัน `npm run typecheck`, `npm run build` และ `npm test` (ถ้าติดตั้งแล้ว)": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912786
+      }
+    ],
+    "7.1 สร้างใบมรณบัตรตัวอย่าง `07-death-certificate-valid.svg`, `08-death-certificate-mismatch.svg`, `09-death-certificate-tampered.svg` และ `death-certificates.json` ใน `resources/test-documents/` พร้อมอัปเดต README ด้วย % ที่คาดไว้": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912817
+      }
+    ],
+    "7.2 สร้าง `src/lib/fraud.ts` (`WEIGHTS`, `normName`, `normId`, `matchPercent`, `levelOfPercent`, `overallLevel`, `overallPercent`, `prefilledReason`) และ `src/data/fraud-fixtures.ts` สำหรับ preset และข้อมูลใบมรณบัตร": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912854
+      }
+    ],
+    "7.3 เพิ่ม tool `document.check_tampering` และ `identity.check_consistency` ใน `src/mcp/tools/fraud.ts` แสดงเลขบัตรแบบปิดบางส่วน ตอบ unreadable เมื่อไม่ใช่ไฟล์ตัวอย่าง และรองรับ `override`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912892
+      }
+    ],
+    "7.4 เพิ่ม `fraud` และ `faceScan` ใน `LegacyRequest` และ action `runFraudCheck(requestId, preset)` ที่เรียก 3 tool พร้อมกัน ตั้ง `running` ระหว่างรอ และ audit ระดับ คะแนนรวม และ preset ให้ `submitLegacyRequest` เรียกด้วย preset `document`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912942
+      }
+    ],
+    "7.5 เพิ่มโหมด `contact` ใน `FaceVerification` (กล้องจริง + liveness ไม่บันทึกภาพหรือ descriptor ไม่มี MFA ของ Owner) และให้ `NewRequestForm` สแกนก่อนส่ง ยกเลิกแล้วคงฟอร์มไว้ พร้อมข้อความเรื่องไม่บันทึกใบหน้า": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314912975
+      }
+    ],
+    "7.6 เพิ่มการ์ด \"ผลตรวจ AI (จำลอง)\" ใน `AdminReviewScreen`: คะแนนรวม % 3 หัวข้อพร้อม % ระดับ เหตุผล ตารางช่องที่ตรง/ไม่ตรง ปุ่มเดโม 4 ค่า ป้ายทับผล สถานะกำลังประมวลผล ข้อความว่า Admin เป็นผู้ตัดสิน กรอกเหตุผลล่วงหน้าเมื่อ fail กล่องยืนยันที่ระบุระดับ และ inspector ตรวจว่า `RequestStatusView` ไม่แสดงผล fraud": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913010
+      }
+    ],
+    "8. Checkpoint: ผู้ใช้ตรวจฟีเจอร์ 2 ด้วยไฟล์ 07–09 รัน `npm run typecheck`, `npm run build` และ `npm test` (ถ้าติดตั้งแล้ว)": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913052
+      }
+    ],
+    "9.1 สร้าง `src/lib/dead-man-switch.ts`: types, `step`, `waitingRun`, `canApprove`, `daysLeft` และ `MONTH_MS`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913087
+      }
+    ],
+    "9.2 เพิ่ม tool `notify.send` ใน `src/mcp/tools/notify.ts` พร้อม template `owner-check-in` และ `contacts-inactive` ที่เป็นข้อความกลาง": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913120
+      }
+    ],
+    "9.3 เพิ่ม `clockOffsetMs`, `switch` และ action `advanceClock`, `applySwitch`, `saveSwitchSettings` ใน Demo_Store ทำ effect (แจ้ง Owner, แจ้งผู้รับรู้ลง inbox ตามช่องทางยินยอม, ปฏิเสธคำขอด้วยเหตุผล \"เจ้าของยืนยันว่ายังมีชีวิต\", audit) ให้ action บันทึกข้อมูลของ Owner เรียก `activity` ให้ `submitLegacyRequest` เรียก `death-cert` และให้ `decideRequest` ตรวจ `canApprove`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913152
+      }
+    ],
+    "9.4 สร้าง `CheckInScreen` ที่ `/owner/check-in`: ตั้งค่ารอบเวลา ช่วงรอ ช่องทาง (บันทึกผ่าน Face_Verification, ต้องเลือกอย่างน้อย 1 ช่องทาง) สถานะ วันที่เหลือ timeline ปุ่มเดโม 2 ปุ่ม Demo_Badge และ inspector เพิ่มใน `NAV.owner` (`also`) และแถวลิงก์ใน `AccessScreen`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913183
+      }
+    ],
+    "9.5 เพิ่มแบนเนอร์ \"ยืนยันว่าคุณยังใช้งานอยู่\" ใน `DashboardScreen` ที่เปิด Face_Verification (Face_Engine) แล้วเรียก `check-in` และคงสถานะเดิมเมื่อไม่ผ่าน": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913215
+      }
+    ],
+    "9.6 ใน `AdminReviewScreen` ปิดปุ่มอนุมัติเมื่อ `!canApprove` แสดงวันที่เหลือและปุ่มเดโม \"ข้ามไป 7 วัน\" โดยยังขอข้อมูลเพิ่มและปฏิเสธได้": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913246
+      }
+    ],
+    "10. Checkpoint: ผู้ใช้ตรวจฟีเจอร์ 4 รัน `npm run typecheck`, `npm run build` และ `npm test` (ถ้าติดตั้งแล้ว)": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913277
+      }
+    ],
+    "11.1 สร้าง `src/lib/action-plan.ts` (`planInputFrom`, `buildActionPlan`) และ template `src/data/action-plan-templates.ts` ที่ทุกขั้นมีเอกสาร สถานที่ ที่มา และป้ายข้อมูลตัวอย่าง": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913324
+      }
+    ],
+    "11.2 เพิ่ม tool `legal.build_action_plan` ใน `src/mcp/tools/legal.ts`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913359
+      }
+    ],
+    "11.3 สร้าง `ActionPlanScreen` ที่ `/contact/action-plan` แสดงเฉพาะเมื่อปลดล็อกแล้ว มี checklist เก็บใน `planDone`, ข้อความกฎข้อ 10, inspector และ audit การเข้าถึง เพิ่มทางเข้าในหน้าหลักผู้รับรู้และ `RequestStatusView`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913392
+      }
+    ],
+    "12.1 สร้าง `src/lib/will.ts` (`buildScript`, `validateAllocation`, `willMismatches`)": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913423
+      }
+    ],
+    "12.2 เพิ่ม tool `legal.draft_will` ที่สร้างข้อความพินัยกรรมแบบธรรมดาและหมายเหตุพยาน": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913453
+      }
+    ],
+    "12.3 เพิ่ม `willDraft` และ action `saveWillDraft` ใน Demo_Store ที่ audit แจ้งผู้รับรู้ด้วยข้อความกลาง และเรียก `activity`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913500
+      }
+    ],
+    "12.4 สร้าง `WillAssistantScreen` ที่ `/owner/will`: แชททีละคำถาม ค่าตั้งต้นชื่อ ผลรวมและข้อผิดพลาดของ Allocation ปุ่มย้อนกลับ คำแนะนำให้ปรึกษาทนาย บันทึกผ่าน Face_Verification และ inspector เพิ่มใน `NAV.owner` (`also`) และแถวลิงก์ใน `MyLifeScreen`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913566
+      }
+    ],
+    "12.5 สร้าง `WillPreviewScreen` ที่ `/owner/will/preview` พร้อมลายน้ำ ข้อความเตือน ขั้นตอนหลังได้ร่าง คำเตือนพยาน ปุ่ม `window.print()` และ `@media print` ที่พิมพ์เฉพาะ `.will-doc`": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913596
+      }
+    ],
+    "12.6 เพิ่มการอัปโหลดรูปพินัยกรรมฉบับลงนามที่บันทึกเป็นเอกสาร `dtype: 'พินัยกรรม'` ในหมวดเอกสารสำคัญผ่าน Face_Verification": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913628
+      }
+    ],
+    "12.7 แสดงคำเตือนความไม่สอดคล้องใน `WillAssistantScreen` และ `AssetsScreen` พร้อมลิงก์ไปแก้ร่าง": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913660
+      }
+    ],
+    "13. Checkpoint สุดท้าย: ผู้ใช้ตรวจฟีเจอร์ 3 ตรวจ UI ที่ 360px และ 640px+ ทั้งธีมสว่างและมืด รัน `npm run typecheck`, `npm run build` และ `npm test` (ถ้าติดตั้งแล้ว)": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797314913699
+      }
+    ],
+    "2. ตัวจำลอง MCP": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797315442610
+      }
+    ],
+    "3. ฟีเจอร์ 1 เรียกผ่านตัวจำลอง MCP": [
+      {
+        "executionId": "af0ca6a8-50a5-4cda-bfef-885bdc61421a",
+        "chatSessionId": "sess_4996c40c-ae0e-4bc6-96c2-4ce1ab4f918a",
+        "timestamp": 1797316142354
+      }
+    ]
+  }
+}

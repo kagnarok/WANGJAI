@@ -7,85 +7,77 @@ import { Screen } from '@/components/layout/Screen';
 import { useFaceVerification } from '@/components/overlays/useFaceVerification';
 import { Callout } from '@/components/ui/Callout';
 import { ChoiceButton } from '@/components/ui/ChoiceButton';
+import { DemoBadge } from '@/components/ui/DemoBadge';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { Spinner } from '@/components/ui/Spinner';
-import {
-  EXTRACT_MS,
-  EXTRACT_STEPS,
-  SAMPLE_FILES,
-  assetIdentity,
-  extractFromFile,
-  type ExtractionResult,
-} from '@/data/ai-extraction';
+import { EXTRACT_MS, EXTRACT_STEPS, SAMPLE_FILES, assetIdentity, type ExtractionResult } from '@/data/ai-extraction';
 import { ASSET_TYPES } from '@/data/assets';
 import { formatErrors, missingPaths } from '@/lib/form-validation';
+import { callTool } from '@/mcp/client';
+import { unsureCount, type ExtractAssetsInput, type ExtractAssetsOutput } from '@/mcp/tools/document';
 import { useDemoStore } from '@/store/demo-store';
 import { toast } from '@/store/toast-store';
 import type { AssetKey, Ctx, FieldDef } from '@/types/schema';
+import { ToolCallInspector } from '../shared/ToolCallInspector';
 import { PortfolioSummaryCard } from './components/PortfolioSummaryCard';
 
 type Stage =
   | { name: 'pick' }
   | { name: 'processing'; file: string }
   | { name: 'review'; result: ExtractionResult }
-  | { name: 'unreadable'; file: string };
+  | { name: 'unreadable'; file: string }
+  | { name: 'error'; file: string };
 
-/** Demo badge required on every simulated AI result. */
-export function DemoBadge() {
-  return (
-    <Chip tone="c-warn">
-      <Icon name="chip" size={13} /> ผลจำลอง (Demo)
-    </Chip>
-  );
-}
+/** Tool_Call context of one scanned file, shared by `callTool` and the inspector. */
+const scanContext = (file: string) => 'scan:' + file;
 
 /** "ถ่ายปุ๊บ จัดพอร์ตปั๊บ": scan a document → review the mock AI extraction → save after face check. */
 export function AssetScanScreen() {
   const [stage, setStage] = useState<Stage>({ name: 'pick' });
   const [preview, setPreview] = useState<string | null>(null);
   const [step, setStep] = useState(0);
-  const log = useDemoStore((s) => s.log);
   const session = useDemoStore((s) => s.scanSession);
   const clearSession = useDemoStore((s) => s.clearScanSession);
+  /** Bumped on every scan and on unmount, so a stale `callTool` result is dropped. */
+  const scanToken = useRef(0);
 
   // Free the previous preview's object URL.
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
+  useEffect(() => () => void scanToken.current++, []);
 
+  // Step-text ticker for the processing visual only; the result comes from `callTool` in `start`.
   const processing = stage.name === 'processing' ? stage.file : null;
   useEffect(() => {
     if (!processing) return;
     setStep(0);
     const ticker = setInterval(() => setStep((i) => Math.min(i + 1, EXTRACT_STEPS.length - 1)), EXTRACT_MS / 3);
-    const done = setTimeout(() => {
-      clearInterval(ticker);
-      const result = extractFromFile(processing);
-      if (result) {
-        const unsure = result.entries.reduce((n, e) => n + Object.keys(e.flags).length, 0);
-        log(
-          'ระบบ',
-          'ai',
-          `AI สกัดข้อมูลจากเอกสาร “${processing}” (จำลอง)`,
-          `${result.entries.map((e) => ASSET_TYPES[e.key].n).join(', ')} · ช่องที่ไม่มั่นใจ ${unsure}` +
-            (result.warnings.some((w) => w.tone === 'error') ? ' · พบข้อมูลลับในรูป ไม่ได้สกัด' : ''),
-        );
-        setStage({ name: 'review', result });
-      } else {
-        log('ระบบ', 'ai', `AI อ่านเอกสาร “${processing}” ไม่ได้ (จำลอง) — ให้เจ้าของกรอกเอง`);
-        setStage({ name: 'unreadable', file: processing });
-      }
-    }, EXTRACT_MS);
-    return () => {
-      clearInterval(ticker);
-      clearTimeout(done);
-    };
-  }, [processing, log]);
+    return () => clearInterval(ticker);
+  }, [processing]);
 
-  const start = (file: string, blob?: File) => {
+  const start = async (file: string, blob?: File) => {
+    const token = ++scanToken.current;
     setPreview(blob && blob.type.startsWith('image/') ? URL.createObjectURL(blob) : null);
     setStage({ name: 'processing', file });
+    // callTool waits the tool's delay and writes the `ai` audit entry itself.
+    const res = await callTool<ExtractAssetsOutput>(
+      'document.extract_assets',
+      { fileName: file } satisfies ExtractAssetsInput,
+      scanContext(file),
+    );
+    if (token !== scanToken.current) return; // unmounted, restarted or a newer scan
+    const out = res.structuredContent;
+    if (res.isError || !out) {
+      toast('ระบบ AI จำลองขัดข้อง กรุณากรอกเอง', 'bad');
+      setStage({ name: 'error', file });
+    } else if (out.status === 'ok') {
+      setStage({ name: 'review', result: out.result });
+    } else {
+      setStage({ name: 'unreadable', file });
+    }
   };
   const restart = () => {
+    scanToken.current++;
     setPreview(null);
     setStage({ name: 'pick' });
   };
@@ -128,6 +120,9 @@ export function AssetScanScreen() {
         </div>
       )}
       {stage.name === 'unreadable' && <Unreadable file={stage.file} onRetake={restart} />}
+      {stage.name === 'error' && (
+        <Unreadable file={stage.file} onRetake={restart} message="ระบบ AI จำลองขัดข้อง กรุณากรอกเอง" />
+      )}
       {stage.name === 'review' && (
         <Review key={stage.result.file} result={stage.result} preview={preview} onDone={restart} onRetake={restart} />
       )}
@@ -206,24 +201,36 @@ function DocPreview({ src }: { src: string }) {
   );
 }
 
-function Unreadable({ file, onRetake }: { file: string; onRetake: () => void }) {
+/** Manual-entry fallback, used when the document is unreadable or the mock AI failed (`message`). */
+function Unreadable({
+  file,
+  onRetake,
+  message = 'อ่านเอกสารไม่ได้ กรุณากรอกเอง',
+}: {
+  file: string;
+  onRetake: () => void;
+  message?: string;
+}) {
   const nav = useAppNavigation();
   return (
     <div className="g2">
-      <div className="card" style={{ margin: 0 }}>
-        <div className="fhead">
-          <DemoBadge />
+      <div className="stk">
+        <div className="card" style={{ margin: 0 }}>
+          <div className="fhead">
+            <DemoBadge />
+          </div>
+          <Callout tone="error">
+            <b>{message}</b>
+            <br />
+            <span className="xs">{file}</span>
+          </Callout>
+          <div className="btns stk mt">
+            <button className="btn w" onClick={onRetake}>
+              <Icon name="refresh" size={18} /> ถ่ายรูปใหม่
+            </button>
+          </div>
         </div>
-        <Callout tone="error">
-          <b>อ่านเอกสารไม่ได้ กรุณากรอกเอง</b>
-          <br />
-          <span className="xs">{file}</span>
-        </Callout>
-        <div className="btns stk mt">
-          <button className="btn w" onClick={onRetake}>
-            <Icon name="refresh" size={18} /> ถ่ายรูปใหม่
-          </button>
-        </div>
+        <ToolCallInspector contextId={scanContext(file)} />
       </div>
       <div className="card" style={{ margin: 0 }}>
         <h3>กรอกเองตามหมวด</h3>
@@ -266,7 +273,7 @@ function Review({
   // Leaving the review discards an extraction the owner has not confirmed yet.
   useUnsavedChangesGuard(true);
 
-  const unsure = result.entries.reduce((n, e) => n + Object.keys(e.flags).length, 0);
+  const unsure = unsureCount(result);
   const fieldsOf = (i: number): FieldDef[] => {
     const e = result.entries[i];
     return ASSET_TYPES[e.key].fields.map((f) => (f.k && e.flags[f.k] ? { ...f, flag: e.flags[f.k] } : f));
@@ -348,6 +355,7 @@ function Review({
           <p className="xs mut" style={{ margin: 0 }}>
             ข้อมูลยังไม่ถูกบันทึกจนกว่าคุณจะกด “ยืนยันและบันทึก” และยืนยันตัวตนด้วยใบหน้า
           </p>
+          <ToolCallInspector contextId={scanContext(result.file)} />
         </div>
         <div className="stk">
           {result.entries.map((e, i) => {

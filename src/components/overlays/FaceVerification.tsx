@@ -9,6 +9,7 @@ import { DEMO_OTP } from '@/config/status';
 import { maskPhone } from '@/lib/identity';
 import { uid } from '@/lib/format';
 import { useDemoStore } from '@/store/demo-store';
+import { useSimStore } from '@/store/sim-store';
 import { toast } from '@/store/toast-store';
 import { useOverlay } from './OverlayProvider';
 
@@ -62,7 +63,7 @@ export function FaceVerification({ reason, onPass }: FaceVerificationProps) {
     const ticker = setInterval(() => setStepIndex((i) => Math.min(i + 1, SCAN_STEPS.length - 1)), SCAN_STEP_MS);
     const done = setTimeout(() => {
       clearInterval(ticker);
-      if (simulate === 'pass') {
+      if ((useSimStore.getState().face ?? simulate) === 'pass') {
         log('เจ้าของบัญชี', 'auth', 'ยืนยันตัวตน: Face Recognition + Liveness — ผ่าน', reason);
         pass();
       } else {

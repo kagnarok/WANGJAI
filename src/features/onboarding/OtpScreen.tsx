@@ -40,7 +40,7 @@ export function OtpScreen() {
 
   return (
     <>
-      <OnboardingTop title="ยืนยันเบอร์มือถือ" icon="mobile" backHref="/owner/register/dopa" />
+      <OnboardingTop title="ยืนยันเบอร์มือถือ" icon="mobile" step={3} backHref="/owner/register/dopa" />
       <div className="ctr">
         <Art name="otp" width={84} className="hero-art" />
         <h2 style={{ fontSize: 19, fontWeight: 700 }}>กรอกรหัส OTP</h2>

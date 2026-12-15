@@ -3,6 +3,7 @@
 import { Icon } from '@/components/ui/Icon';
 import { ChoiceButton } from '@/components/ui/ChoiceButton';
 import { Callout } from '@/components/ui/Callout';
+import { MediaPlayer, isPlayable, toFileValue } from '@/components/ui/MediaPlayer';
 import { isVisible } from '@/lib/form-validation';
 import { today } from '@/lib/format';
 import { activeContacts } from '@/store/selectors';
@@ -245,12 +246,14 @@ function Field({ field: f, ctx, api, prefix }: { field: FieldDef; ctx: Ctx; api:
             <span>{value?.name ? <b>{value.name}</b> : <span className="mut">เลือกไฟล์ (จำลองการอัปโหลด)</span>}</span>
             <input
               type="file"
+              accept={f.accept}
               onChange={(e) => {
                 const file = e.target.files?.[0];
-                if (file) api.setValue(path, { name: file.name, size: file.size });
+                if (file) api.setValue(path, toFileValue(file));
               }}
             />
           </label>
+          {isPlayable(value) && <MediaPlayer file={value} />}
           {footer}
         </div>
       );

@@ -2,35 +2,42 @@
 import { Icon } from '@/components/ui/Icon';
 import type { IconName } from '@/components/ui/icon-paths';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
-const STEPS = [1, 2, 3, 4];
+/** Registration steps. Labels show under the circles on wide layouts only. */
+const STEPS = ['สแกนบัตร', 'ตรวจสอบ DOPA', 'ยืนยันเบอร์', 'ตั้ง PIN'];
 export function Stepper({ current }: { current: number }) {
   return (
     <div className="steps">
-      {STEPS.map((i) => (
-        <span key={i} style={{ display: 'contents' }}>
-          <span className={`num ${i < current ? 'dn' : i === current ? 'on' : ''}`.trim()}>
-            {i < current ? <Icon name="check" size={16} /> : i}
+      {STEPS.map((label, idx) => {
+        const i = idx + 1;
+        const state = i < current ? 'dn' : i === current ? 'on' : '';
+        return (
+          <span key={label} style={{ display: 'contents' }}>
+            <span className={`num ${state}`.trim()} aria-current={i === current ? 'step' : undefined}>
+              {i < current ? <Icon name="check" size={16} /> : i}
+              <small className="sl">{label}</small>
+            </span>
+            {i < STEPS.length && <i className={i < current ? 'dn' : undefined} />}
           </span>
-          {i < STEPS.length && <i />}
-        </span>
-      ))}
+        );
+      })}
     </div>
   );
 }
 interface OnboardingTopProps {
   title?: string;
-  /** Registration step (1-4). Omit to hide the stepper. */
+  /** Registration step (1-4). Shown as the stepper; on mobile it is hidden when `icon` is set. */
   step?: number;
-  /** Hero icon on the sheet edge (screens 03–06). The title then moves into the sheet. */
+  /** Hero icon on the sheet edge (mobile screens 03–06). The title then moves into the sheet. */
   icon?: IconName;
   /** Omit to hide the back button (screen 07). */
   backHref?: string;
 }
 export function OnboardingTop({ title, step, icon, backHref }: OnboardingTopProps) {
   const nav = useAppNavigation();
+  const cls = ['ob-head', icon && 'has-badge', !title && !backHref && 'bare'].filter(Boolean).join(' ');
   return (
     <>
-      <header className={`ob-head${icon ? ' has-badge' : ''}`}>
+      <header className={cls}>
         <div className="top">
           {backHref ? (
             <button className="wback" aria-label="ย้อนกลับ" onClick={() => nav.back(backHref)}>
@@ -39,7 +46,8 @@ export function OnboardingTop({ title, step, icon, backHref }: OnboardingTopProp
           ) : (
             <span className="wback-sp" />
           )}
-          <h2>{icon ? '' : title}</h2>
+          <h2>{title}</h2>
+          {step ? <span className="ob-stepn">ขั้นตอน {step} จาก 4</span> : null}
         </div>
         {step ? <Stepper current={step} /> : null}
         {icon && (
@@ -48,7 +56,11 @@ export function OnboardingTop({ title, step, icon, backHref }: OnboardingTopProp
           </span>
         )}
       </header>
-      {icon && title && <h1 className="t ctr ob-title">{title}</h1>}
+      {icon && title && (
+        <p className="t ctr ob-title" role="heading" aria-level={1}>
+          {title}
+        </p>
+      )}
     </>
   );
 }

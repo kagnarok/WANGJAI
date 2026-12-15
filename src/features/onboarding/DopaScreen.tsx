@@ -6,6 +6,7 @@ import { Art } from '@/components/ui/Art';
 import { Callout } from '@/components/ui/Callout';
 import { Icon } from '@/components/ui/Icon';
 import { useDemoStore } from '@/store/demo-store';
+import { useSimStore } from '@/store/sim-store';
 import { IdentitySummary } from './components/IdentitySummary';
 import { OnboardingTop } from './components/OnboardingTop';
 
@@ -19,6 +20,11 @@ export function DopaScreen() {
   useEffect(() => {
     if (result !== 'pending') return;
     const t = setTimeout(() => {
+      if (useSimStore.getState().dopa === 'fail') {
+        setResult('fail');
+        log('ระบบ', 'auth', 'ตรวจสอบกับ DOPA — ไม่ผ่าน (จำลอง)');
+        return;
+      }
       setResult('ok');
       log('ระบบ', 'auth', 'ตรวจสอบข้อมูลบัตรกับ DOPA — ผ่าน (จำลอง)');
     }, DOPA_MS);
@@ -32,7 +38,7 @@ export function DopaScreen() {
 
   return (
     <>
-      <OnboardingTop title="ตรวจสอบข้อมูลกับ DOPA" icon="shield" backHref="/owner/register/id-card" />
+      <OnboardingTop title="ตรวจสอบข้อมูลกับ DOPA" icon="shield" step={2} backHref="/owner/register/id-card" />
       {result === 'fail' && (
         <>
           <div className="big-no">
@@ -52,7 +58,9 @@ export function DopaScreen() {
           <div className="ok-badge">
             <Art name="success" width={52} className="hero-art" />
           </div>
-          <h2 className="ctr" style={{ fontSize: 20, fontWeight: 700 }}>ตรวจสอบข้อมูลสำเร็จ</h2>
+          <h2 className="ctr" style={{ fontSize: 20, fontWeight: 700 }}>
+            ตรวจสอบข้อมูลสำเร็จ
+          </h2>
           <p className="ctr mut sm">(DOPA — ผลจำลอง)</p>
           <IdentitySummary />
           <Callout tone="ok" small className="mt">

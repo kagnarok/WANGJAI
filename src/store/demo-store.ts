@@ -7,13 +7,28 @@ import { initialPaths } from '@/config/navigation';
 import { changedLabels, missingPaths } from '@/lib/form-validation';
 import { clone, nowIso, uid } from '@/lib/format';
 import { maskId, normalizeId } from '@/lib/identity';
-import type { AuditKind, Delivery, LegacyRequest, RequestStatus } from '@/types/domain';
+import { getTool } from '@/mcp/registry';
+import type { AuditKind, Delivery, LegacyRequest, RequestStatus, ToolCall } from '@/types/domain';
 import type { AssetKey, CategoryKey, Ctx, SectionKey } from '@/types/schema';
 import type { Role, ViewMode } from '@/types/domain';
 import { toast } from './toast-store';
 import type { DemoDomainState, DemoUiState } from './types';
-import { activeContacts, contactById } from './selectors';
+import { activeContacts, contactById, ownerName } from './selectors';
+import { demoNow, lastMessagesFor } from '@/lib/last-memory';
 
+/** Maximum number of Tool_Calls kept in the store (newest first). */
+export const TOOL_CALL_LIMIT = 50;
+/** Audit detail for a finished tool call: the tool's `summarize` line, or the error text. Never includes raw args. */
+function toolCallSummary(call: ToolCall): string {
+  if (call.error) return call.error.message;
+  const r = call.result;
+  if (!r || r.isError) return r?.content[0]?.text || 'เกิดข้อผิดพลาด';
+  try {
+    return getTool(call.name)?.summarize(call.args, r.structuredContent) ?? '';
+  } catch {
+    return '';
+  }
+}
 export interface DisclosureDraft {
   categories: Record<CategoryKey, boolean>;
   assets: Record<AssetKey, boolean>;
@@ -63,6 +78,12 @@ interface Actions {
   submitLegacyRequest: (input: LegacyRequestInput) => void;
   resubmitLegacyRequest: (requestId: string, fileName: string, note: string) => void;
   decideRequest: (requestId: string, status: RequestStatus, reason: string) => void;
+  /** Contact opens one of their last messages (logged as access). */
+  openLastMessage: (index: number) => void;
+  /** Demo only: moves the clock forward so it reaches `iso` (never backwards). */
+  advanceClockTo: (iso: string) => void;
+  /** Records a finished MCP tool call (capped at `TOOL_CALL_LIMIT`) and an `ai` audit entry. Called by `callTool`. */
+  addToolCall: (call: ToolCall) => void;
 }
 
 export type DemoStore = DemoDomainState & DemoUiState & Actions;
@@ -360,6 +381,28 @@ export const useDemoStore = create<DemoStore>()(
         toast('ส่งเอกสารเพิ่มเติมแล้ว', 'ok');
       },
 
+      addToolCall: (call) => {
+        const det = toolCallSummary(call);
+        set((s) => {
+          s.toolCalls.unshift(clone(call));
+          if (s.toolCalls.length > TOOL_CALL_LIMIT) s.toolCalls.length = TOOL_CALL_LIMIT;
+          pushAudit(s, 'ระบบ', 'ai', `AI เรียก tool ${call.name} (จำลอง)`, det || undefined);
+        });
+      },
+      openLastMessage: (index) =>
+        set((s) => {
+          const c = contactById(s, s.actAs);
+          const m = c && lastMessagesFor(s, c.id).find((x) => x.index === index);
+          if (!c || !m?.isOpen) return;
+          pushAudit(s, c.name, 'access', `เปิดความทรงจำสุดท้าย “ถึง ${m.item.to || ''}” (Legacy)`);
+        }),
+      advanceClockTo: (iso) =>
+        set((s) => {
+          const gap = new Date(iso).getTime() - demoNow(s);
+          if (gap <= 0) return;
+          s.clockShift += gap;
+          pushAudit(s, 'ระบบ', 'legacy', `ข้ามเวลา (เดโม) ไปวันที่ ${new Date(iso).toLocaleDateString('th-TH')}`);
+        }),
       decideRequest: (requestId, status, reason) => {
         const messages: Record<Exclude<RequestStatus, 'Pending Review'>, string> = {
           Approved: 'คำขอได้รับการอนุมัติ สินทรัพย์และข้อมูลทางการเงินที่เจ้าของอนุญาตถูกปลดล็อกแล้ว',
@@ -381,6 +424,15 @@ export const useDemoStore = create<DemoStore>()(
           );
           if (status === 'Approved') {
             s.legacy = true;
+            activeContacts(s).forEach((x) => {
+              const n = lastMessagesFor(s, x.id).length;
+              if (n)
+                (s.inbox[x.id] = s.inbox[x.id] || []).unshift({
+                  time: t,
+                  ch: 'Push Notification',
+                  msg: `${ownerName(s)} ฝากความทรงจำสุดท้ายถึงคุณ ${n} ข้อความ เปิดแอปเพื่อดู`,
+                });
+            });
             pushAudit(
               s,
               'เจ้าหน้าที่',

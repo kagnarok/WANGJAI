@@ -90,8 +90,20 @@ function DocumentsView() {
   );
 }
 
+/** Last messages are not shown here: they open per recipient on /contact/memories. */
+const LEGACY_FIELDS = SECTIONS.legacy.fields.filter((f) => f.k !== 'msgs');
+
 function SectionView({ sectionKey }: { sectionKey: SectionKey }) {
   const data = useDemoStore((s) => s.data[sectionKey]);
+  if (sectionKey === 'legacy')
+    return (
+      <>
+        <ReadOnlyFields fields={LEGACY_FIELDS} ctx={data} />
+        <Callout tone="info" icon="heart" small className="mt">
+          ข้อความสุดท้ายและวิดีโอแสดงในหน้า “ความทรงจำสุดท้าย” เฉพาะผู้รับที่เจ้าของเลือก หลังคำขอได้รับอนุมัติ
+        </Callout>
+      </>
+    );
   return <ReadOnlyFields fields={SECTIONS[sectionKey].fields} ctx={data} />;
 }
 

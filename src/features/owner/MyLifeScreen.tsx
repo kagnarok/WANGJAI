@@ -21,16 +21,20 @@ export function MyLifeScreen() {
 
   return (
     <Screen title="ข้อมูลผู้กรอก" subtitle="My Life · 8 หมวดหลัก" backHref="/owner">
-      <div className="g2">
-        <div>
+      <div className="split">
+        <div className="card lst">
           {CATEGORIES.map((c, i) => {
             const status = categoryStatus(state, c.key);
             const updated = state.meta[c.key]?.updated;
             return (
-              <button key={c.key} className="rowl" onClick={() => nav.push(categoryHref(c.key))}>
-                <span className="num">{i + 1}</span>
+              <button key={c.key} className="rowl tint" onClick={() => nav.push(categoryHref(c.key))}>
+                <span className="ico tl2">
+                  <Icon name={c.icon} size={22} />
+                </span>
                 <span className="tx">
-                  <b>{c.name}</b>
+                  <b>
+                    {i + 1}. {c.name}
+                  </b>
                   <span>{updated ? 'แก้ไขล่าสุด ' + formatDateTime(updated) : 'ยังไม่ได้บันทึก'}</span>
                 </span>
                 {status === 'Completed' ? (
@@ -44,7 +48,7 @@ export function MyLifeScreen() {
             );
           })}
         </div>
-        <div className="stk">
+        <div>
           <Callout tone="warn">
             <b>ก่อนบันทึกข้อมูล</b> ต้องยืนยันตัวตนด้วยใบหน้า (FR) ทุกครั้ง และเมื่อบันทึกสำเร็จ ระบบจะแจ้งเตือนไปยังผู้รับรู้ทุกคน (ข้อความกลาง
             ไม่เปิดเผยรายละเอียด)

@@ -8,7 +8,7 @@
 2. เปิดโฟลเดอร์ใน Kiro — steering ทั้งหมดในหัวข้อ `.kiro/steering/` จะถูกโหลดเข้าทุก session อัตโนมัติ
 3. เปิดแผง Specs จะเห็น 4 spec เรียงตามลำดับพัฒนา เปิด `tasks.md` แล้วกด **Start task** ทีละข้อ
 4. ก่อนเริ่ม task ที่ต้องเลือก framework / DB / cloud — **ตอบ Open Decision เรื่อง stack ใน `tech.md` ก่อน** (Kiro ถูกสั่งให้ถาม ไม่เลือกเอง)
-5. เปิด `resources/prototype/index.html` ในเบราว์เซอร์เพื่อดูพฤติกรรมจริงของทุกหน้าจอ (สลับ เจ้าของบัญชี / ผู้รับรู้ / เจ้าหน้าที่ และ เว็บ / มือถือ ได้จากแถบบน)
+5. รัน `npm run dev` แล้วเปิด http://localhost:3000 เพื่อดูพฤติกรรมจริงของทุกหน้าจอ (สลับ เจ้าของบัญชี / ผู้รับรู้ / เจ้าหน้าที่ และ เว็บ / มือถือ ได้จากแถบบน)
 
 ## สิ่งที่อยู่ในชุดนี้
 
@@ -25,7 +25,6 @@
 | `resources/requirements/` | requirement เดิม (.docx + .md) และ **CHANGES.md** (มีผลเหนือฉบับเดิม) |
 | `resources/data/` | `field-schema.json` (ทุกฟิลด์ ทุกหมวด), `data-dictionary.md`, `sample-data.json` (ข้อมูลสมมติ) |
 | `resources/design/` | key visual, system workflow, mobile UI screens, ตารางสิทธิ์ ID Mapping |
-| `resources/prototype/index.html` | web demo responsive ที่กดใช้งานได้ |
 
 ## การเปลี่ยนแปลงสำคัญจาก requirement v1.0
 
@@ -36,12 +35,25 @@
 
 รายละเอียด: `resources/requirements/CHANGES.md`
 
-> ข้อมูลทั้งหมดใน sample-data และ prototype เป็นข้อมูลสมมติ · DOPA, Face/Liveness, OTP, SMS/Push, การตรวจใบมรณะบัตร เป็นการจำลอง
+> ข้อมูลทั้งหมดใน sample-data และแอปเดโมเป็นข้อมูลสมมติ · DOPA, Face/Liveness, OTP, SMS/Push, การตรวจใบมรณะบัตร เป็นการจำลอง
 
 ## รันโปรเจกต์ (Next.js)
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # build + typecheck
+npm run build    # build + typecheck → static export ใน out/ (deploy ดู DEPLOY.md)
 ```
 โครงสร้างใน `src/`: `app/` (routes), `features/` (หน้าจอแยกตามบทบาท), `components/` (ui, forms, layout, overlays), `data/` (schema, seed), `store/` (zustand), `config/`, `lib/`, `types/`, `styles/`
+
+## ควบคุม simulator สำหรับทดสอบ (`window.__wangjai`)
+ตอน `npm run dev` แอปเปิด `window.__wangjai` ให้เครื่องมือทดสอบ (เช่น Playwright MCP `browser_evaluate`) อ่านผลการจำลองและบังคับผลได้ เรียก `__wangjai.help()` เพื่อดูคำสั่งทั้งหมด เช่น
+```js
+__wangjai.setFace('fail');            // Face Recognition ก่อนบันทึกจะไม่ผ่าน
+__wangjai.failNextSms(true);          // SMS ฉบับแรกของการแจ้งเตือนครั้งถัดไปล้มเหลว
+__wangjai.outbox();                   // ดูสถานะ Push/SMS
+__wangjai.decideRequest(id, 'Approved');
+```
+- ข้อมูลเดโมอยู่ในหน่วยความจำ การโหลดหน้าใหม่จะล้างข้อมูล ให้ใช้ `__wangjai.go('/path')` เปลี่ยนหน้าแทน
+- `npm run build` เปิด hook นี้ด้วย เพราะ `.env.production` ตั้ง `NEXT_PUBLIC_WANGJAI_SIM=1` ไว้ให้เดโมที่ deploy ทดสอบได้ ถ้าจะปิด ให้ตั้งเป็น `0`
+- โค้ดอยู่ที่ `src/lib/sim-bridge.ts` และ `src/store/sim-store.ts`
+- test case ตาม requirement ที่รันผ่าน Playwright MCP อยู่ใน `tests/mcp/` รันด้วย `npm run test:mcp` (ดู `tests/mcp/README.md`)

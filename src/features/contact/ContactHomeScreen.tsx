@@ -10,6 +10,7 @@ import { OWNER_AVATAR } from '@/config/design-assets';
 import { UNLOCK_STEPS } from '@/config/legacy-flow';
 import { statusLabel } from '@/config/status';
 import { CATEGORIES, isLockedCategory } from '@/data/categories';
+import { lastMessagesFor } from '@/lib/last-memory';
 import { useDemoStore } from '@/store/demo-store';
 import { canSeeCategory, categoryStatus, contactById, currentContact, openRequest, ownerName } from '@/store/selectors';
 import { AccessRightsTable } from '../shared/AccessRightsTable';
@@ -47,6 +48,8 @@ export function ContactHomeScreen() {
   const open = openRequest(state);
   const openBy = open && contactById(state, open.cid);
 
+  const memos = lastMessagesFor(state, c.id);
+  const openMemos = memos.filter((m) => m.isOpen).length;
   const viewCategory = (key: string, name: string) => {
     state.log(c.name, 'access', `เปิดดูข้อมูลหมวด “${name}” (Legacy)`);
     nav.push(`/contact/data/${key}`);
@@ -158,6 +161,30 @@ export function ContactHomeScreen() {
               </>
             )}
           </div>
+          {state.legacy && memos.length ? (
+            <button className="rowl" style={{ margin: 0 }} onClick={() => nav.push('/contact/memories')}>
+              <span className="ico">
+                <Icon name="heart" size={22} />
+              </span>
+              <span className="tx">
+                <b>ความทรงจำสุดท้าย</b>
+                <span>
+                  ข้อความถึงคุณ {memos.length} รายการ · เปิดได้แล้ว {openMemos}
+                </span>
+              </span>
+              <Icon name="right" size={18} />
+            </button>
+          ) : (
+            <div className="rowl" style={{ margin: 0, cursor: 'default', opacity: 0.6 }}>
+              <span className="ico">
+                <Icon name="lock" size={22} />
+              </span>
+              <span className="tx">
+                <b>ความทรงจำสุดท้าย</b>
+                <span>{state.legacy ? 'ไม่มีข้อความที่ฝากถึงคุณ' : 'ล็อกไว้จนกว่าคำขอจะได้รับอนุมัติ'}</span>
+              </span>
+            </div>
+          )}
           <button className="rowl" style={{ margin: 0 }} onClick={() => nav.push('/contact/inbox')}>
             <span className="ico">
               <Icon name="bell" size={22} />

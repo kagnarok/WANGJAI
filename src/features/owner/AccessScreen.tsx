@@ -23,16 +23,18 @@ export function AccessScreen() {
 
   return (
     <Screen title="การเข้าถึงข้อมูล" subtitle="Legacy Access" backHref="/owner">
-      <div className="g2">
-        <div className="card" style={{ margin: 0 }}>
+      <div className="split">
+        <div className="card acc-hero" style={{ margin: 0 }}>
           <div className="ctr">
-            <Art name="folderLock" width={216} className="hero-art fade" />
+            <div className="ill-tile">
+              <Art name="folderLock" width={216} className="hero-art fade" />
+            </div>
             <h3>ยื่นคำขอเข้าถึงข้อมูลเมื่อเจ้าของข้อมูลเสียชีวิต</h3>
           </div>
           <p className="sm mut ctr" style={{ margin: '4px 0 10px' }}>
             ผู้รับรู้เชื่อมโยงด้วยเลขบัตรประชาชน/Passport · สินทรัพย์และการเงินปลดล็อกตามขั้นตอน
           </p>
-          <ul className="tl mt">
+          <ul className="tl fill mt">
             {UNLOCK_STEPS.map((step, i) => (
               <li key={step}>
                 <span className="num">{i + 1}</span>
@@ -44,9 +46,7 @@ export function AccessScreen() {
             การส่งใบมรณะบัตรไม่ทำให้ระบบเปิดข้อมูลอัตโนมัติ ต้องผ่านการตรวจและอนุมัติก่อนเสมอ
           </Callout>
         </div>
-        <div className="stk">
-          <h3 style={{ fontSize: 15 }}>สิทธิ์ของผู้รับรู้ที่จับคู่บัญชีแล้ว</h3>
-          <AccessRightsTable />
+        <div>
           <div className="card" style={{ margin: 0 }}>
             <div className="ch">
               <h3>สถานะคำขอ</h3>
@@ -58,6 +58,8 @@ export function AccessScreen() {
                 : 'สินทรัพย์และข้อมูลทางการเงินยังล็อกอยู่'}
             </p>
           </div>
+          <h3 style={{ fontSize: 15 }}>สิทธิ์ของผู้รับรู้ที่จับคู่บัญชีแล้ว</h3>
+          <AccessRightsTable />
           <button className="rowl" style={{ margin: 0 }} onClick={() => nav.push('/owner/disclosure')}>
             <span className="ico bl">
               <Icon name="sliders" size={22} />

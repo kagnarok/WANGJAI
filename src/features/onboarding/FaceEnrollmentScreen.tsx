@@ -6,6 +6,7 @@ import { Callout } from '@/components/ui/Callout';
 import { FaceIllustration } from '@/components/ui/Illustrations';
 import { Icon } from '@/components/ui/Icon';
 import { useDemoStore } from '@/store/demo-store';
+import { useSimStore } from '@/store/sim-store';
 import { OnboardingTop } from './components/OnboardingTop';
 
 const ENROLL_MS = 2400;
@@ -19,7 +20,7 @@ export function FaceEnrollmentScreen() {
   useEffect(() => {
     if (mode !== 'scan') return;
     const t = setTimeout(() => {
-      if (simulate === 'fail') {
+      if ((useSimStore.getState().faceEnroll ?? simulate) === 'fail') {
         log('เจ้าของบัญชี', 'auth', 'ลงทะเบียนใบหน้า — ไม่สำเร็จ');
         setMode('fail');
       } else {
@@ -38,16 +39,12 @@ export function FaceEnrollmentScreen() {
       <p className="ctr mut sm" style={{ marginTop: 0 }}>
         Face Enrollment — ใช้ยืนยันตัวตนทุกครั้งที่บันทึกข้อมูล
       </p>
-      <div className={`facebox ${mode === 'scan' ? 'scan' : mode === 'fail' ? 'no' : ''}`.trim()}>
-        <FaceIllustration />
-        <div className="ln" />
-      </div>
-      {mode === 'scan' && <p className="ctr sm">กำลังตรวจ Liveness — กะพริบตาช้า ๆ…</p>}
-      {mode === 'fail' && (
-        <Callout tone="error">ลงทะเบียนใบหน้าไม่สำเร็จ กรุณาอยู่ในที่มีแสงเพียงพอและมองกล้องตรง ๆ แล้วลองใหม่</Callout>
-      )}
-      {mode === 'intro' && (
-        <>
+      <div className="face-row">
+        <div className={`facebox ${mode === 'scan' ? 'scan' : mode === 'fail' ? 'no' : ''}`.trim()}>
+          <FaceIllustration />
+          <div className="ln" />
+        </div>
+        {mode === 'intro' && (
           <div className="tips">
             <div>
               <Icon name="eye" size={22} />
@@ -62,6 +59,14 @@ export function FaceEnrollmentScreen() {
               อยู่ในที่มีแสงเพียงพอ
             </div>
           </div>
+        )}
+      </div>
+      {mode === 'scan' && <p className="ctr sm">กำลังตรวจ Liveness — กะพริบตาช้า ๆ…</p>}
+      {mode === 'fail' && (
+        <Callout tone="error">ลงทะเบียนใบหน้าไม่สำเร็จ กรุณาอยู่ในที่มีแสงเพียงพอและมองกล้องตรง ๆ แล้วลองใหม่</Callout>
+      )}
+      {mode === 'intro' && (
+        <>
           <div className="ctr">
             <span className="xs mut">ผลจำลอง</span>
             <div className="filt" style={{ justifyContent: 'center', marginTop: 6 }}>

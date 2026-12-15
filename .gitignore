@@ -9,3 +9,6 @@ next-env.d.ts
 # Firebase
 .firebase/
 firebase-debug.log*
+
+# MCP test output
+tests/mcp/.output/

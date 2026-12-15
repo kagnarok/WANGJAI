@@ -1,3 +1,4 @@
+import type { CallToolResult, JsonRpcError } from '@/mcp/types';
 import type { AssetKey, Ctx } from './schema';
 
 export type Role = 'owner' | 'contact' | 'admin';
@@ -116,4 +117,20 @@ export interface OwnerData {
   docs: Ctx;
   legacy: Ctx;
   assets: Record<string, Ctx[]>;
+}
+/** One finished MCP `tools/call`, kept for the Tool_Call_Inspector (ai-features-mockup Req 1). */
+export interface ToolCall {
+  id: string;
+  /** Monotonic number used as the JSON-RPC `id`. */
+  seq: number;
+  /** Screen context used by the inspector filter, e.g. `scan:<file>`, `request:<id>`. */
+  contextId: string;
+  name: string;
+  args: unknown;
+  result?: CallToolResult;
+  error?: JsonRpcError;
+  /** ISO time the call started. */
+  started: string;
+  /** Elapsed time including the simulated delay. */
+  ms: number;
 }

@@ -1,7 +1,9 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { OverlayHost, OverlayProvider } from '@/components/overlays/OverlayProvider';
+import { installSimBridge } from '@/lib/sim-bridge';
 import { useDemoStore } from '@/store/demo-store';
 import type { ViewMode } from '@/types/domain';
 import { DemoBar } from './DemoBar';
@@ -32,6 +34,8 @@ export function DemoFrame({ children }: { children: ReactNode }) {
       /* storage unavailable */
     }
   }, [setView]);
+  const router = useRouter();
+  useEffect(() => installSimBridge(router.push), [router]);
 
   return (
     <NavigationGuardProvider>

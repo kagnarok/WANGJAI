@@ -401,6 +401,56 @@ details.hist summary {
   font-weight: 500;
   padding: 4px 0;
 }
+/* MCP tool-call inspector (src/features/shared/ToolCallInspector.tsx) */
+.insp {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 4px 12px;
+}
+.insp[open] {
+  padding-bottom: 12px;
+}
+.insp summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--p);
+  font-size: 14px;
+  font-weight: 500;
+}
+.insp summary:focus-visible {
+  outline: 3px solid var(--p2);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.insp-call {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.insp-h {
+  align-items: center;
+  justify-content: space-between;
+}
+.insp-n {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.insp pre {
+  margin: 4px 0 8px;
+  padding: 10px 12px;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: 12px;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  max-height: 260px;
+  overflow: auto;
+  white-space: pre;
+}
 /* Illustrations cropped from the mobile design (src/components/ui/Art.tsx) */
 .hero-art {
   display: block;
@@ -413,4 +463,39 @@ details.hist summary {
   display: block;
   -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent);
   mask-image: radial-gradient(closest-side, #000 72%, transparent);
+}
+/* Last memory (src/features/contact/LastMemoryScreen.tsx) */
+.memo {
+  margin: 0;
+}
+.memo .ch h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.memo.locked {
+  background: var(--soft);
+}
+.memo-body {
+  margin: 4px 0 12px;
+  font-size: 15.5px;
+  line-height: 1.75;
+  white-space: pre-line;
+}
+.media {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  margin-top: 8px;
+  border-radius: 12px;
+  background: var(--ink);
+}
+audio.media {
+  background: none;
+}
+.media-none {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
 }

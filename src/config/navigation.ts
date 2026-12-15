@@ -26,7 +26,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: '/owner/audit', label: 'ประวัติ (Audit)', icon: 'list' },
   ],
   contact: [
-    { href: '/contact', label: 'หน้าหลัก', icon: 'home', also: ['/contact/data'] },
+    { href: '/contact', label: 'หน้าหลัก', icon: 'home', also: ['/contact/data', '/contact/memories'] },
     { href: '/contact/request', label: 'คำขอเข้าถึง', icon: 'file' },
     { href: '/contact/inbox', label: 'แจ้งเตือน', icon: 'bell' },
   ],

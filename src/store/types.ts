@@ -10,6 +10,7 @@ import type {
   RegistrationDraft,
   ScannedAsset,
   Role,
+  ToolCall,
   ViewMode,
 } from '@/types/domain';
 import type { AssetKey, CategoryKey } from '@/types/schema';
@@ -24,6 +25,8 @@ export interface DemoDomainState {
   failSms: boolean;
   /** True once an admin has approved a Legacy request. */
   legacy: boolean;
+  /** Milliseconds added to the real clock by "ข้ามเวลา (เดโม)", used to open scheduled last messages. */
+  clockShift: number;
   reg: RegistrationDraft;
   contacts: Contact[];
   discAsset: Record<AssetKey, boolean>;
@@ -37,6 +40,8 @@ export interface DemoDomainState {
   audit: AuditEntry[];
   /** Assets saved from scanned documents in the current demo session, for the portfolio summary. */
   scanSession: ScannedAsset[];
+  /** Simulated MCP tool calls, newest first, capped at `TOOL_CALL_LIMIT`. */
+  toolCalls: ToolCall[];
 }
 
 export interface DemoUiState {

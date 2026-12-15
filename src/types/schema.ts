@@ -34,6 +34,8 @@ export interface FieldDef {
   hint?: string;
   /** Hide the field unless this returns true. */
   show?: (ctx: Ctx) => boolean;
+  /** `accept` attribute of a `file` input, e.g. `audio/*,video/*`. */
+  accept?: string;
   /** Date must not be in the future. */
   past?: boolean;
   /** Mask the value when displayed. */
