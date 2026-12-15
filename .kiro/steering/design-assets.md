@@ -24,6 +24,10 @@ The app-ready copies are in `public/images/wangjai/`. Reference them from the si
 | Success check | `/images/wangjai/illustrations/success-check.svg` | 03 and 07 |
 | Folder and lock | `/images/wangjai/illustrations/folder-lock.svg` | 14 |
 
+### Mobile design crops (in use)
+
+The app currently renders crops from `resources/design/wangjai_mobile_assets/` instead of the SVG illustrations above. Copies live in `public/images/wangjai/mobile/` and are registered in `src/config/design-assets.ts`. Render them with `Art`, `BrandLogo` or `Avatar` from `src/components/ui/Art.tsx`. `otp-phone`, `pin-lock`, `success-check` and `id-card` have their white background made transparent. `folder-lock` is the screen-14 crop without its caption.
+
 ## Image rules
 
 - Use only the asset that represents the intended subject. Never use `03-mobile-ui-screens.png` or `screens/screen-NN.png` as an application image.

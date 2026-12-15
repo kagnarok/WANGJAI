@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { BrandLogo } from '@/components/ui/Art';
 import { Icon } from '@/components/ui/Icon';
 import { useDemoStore } from '@/store/demo-store';
 import { failedDeliveryCount } from '@/store/selectors';
@@ -33,9 +34,7 @@ export function Screen({ title, subtitle, backHref, children }: ScreenProps) {
             <Icon name="left" />
           </button>
         ) : (
-          <div className="logo" style={{ background: '#ffffff26', width: 40, height: 40 }}>
-            <Icon name="heart" size={22} />
-          </div>
+          <BrandLogo />
         )}
         <h1>
           {title}
