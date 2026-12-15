@@ -663,10 +663,12 @@ function idOcrDone(seq,r,st){
  else if(miss.length)toast(`อ่าน${miss.join('และ')}จากภาพไม่ได้ กรุณากรอกเอง`,'bad');
 }
 
-// ---- Face enrollment with active liveness: blink, turn left, turn right (MediaPipe Face Landmarker, runs on the device) ----
+// ---- Face enrollment and save-time verification: active liveness (MediaPipe) + face match (face-api descriptors). Everything runs on the device. ----
 const FL_BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0',FL_MODEL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
-const FL_STEPS=['กะพริบตา 1 ครั้ง','หันหน้าไปทางซ้าย','หันหน้าไปทางขวา'],FL_TURN=.16,FL_CENTER=.1;
-let FL=null,FLP=null,FL_SEQ=0;
+const FA_VER='1.7.15',FA_JS=`https://cdn.jsdelivr.net/npm/@vladmandic/face-api@${FA_VER}/dist/face-api.js`,FA_MODEL=`https://cdn.jsdelivr.net/npm/@vladmandic/face-api@${FA_VER}/model`;
+const FA_MATCH=.5,FA_MAX=.6; // euclidean distance between 128-d descriptors: every probe < 0.6 and the best < 0.5
+const FL_LBL={blink:'กะพริบตา 1 ครั้ง',left:'หันหน้าไปทางซ้าย',right:'หันหน้าไปทางขวา'},FL_TURN=.16,FL_CENTER=.1;
+let FL=null,FLP=null,FAP=null,FL_SEQ=0,FL_MODE='enroll';
 function flInit(){
  if(!FLP)FLP=(async()=>{
   const {FaceLandmarker,FilesetResolver}=await import(FL_BASE+'/vision_bundle.mjs');
@@ -676,20 +678,32 @@ function flInit(){
  })().catch(e=>{FLP=null;throw e});
  return FLP;
 }
+function faInit(){
+ if(!FAP)FAP=(async()=>{
+  if(!window.faceapi)await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=FA_JS;sc.integrity='sha384-M5nePoB6/w/a9JhtegEibSLGiJy/+QMZZMfvcxjWVCQW/HPwrQ7i21V/Px/8AyVA';sc.crossOrigin='anonymous';sc.onload=res;sc.onerror=()=>{sc.remove();rej(new Error('face-api load'))};document.head.appendChild(sc)});
+  const tf=faceapi.tf;try{await tf.setBackend('webgl')}catch(_){}if(tf.getBackend()!=='webgl')await tf.setBackend('cpu');await tf.ready();
+  await Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(FA_MODEL),faceapi.nets.faceLandmark68TinyNet.loadFromUri(FA_MODEL),faceapi.nets.faceRecognitionNet.loadFromUri(FA_MODEL)]);
+ })().catch(e=>{FAP=null;throw e});
+ return FAP;
+}
+function faPrefetch(){flInit().catch(()=>{});faInit().catch(()=>{})}
+async function faDesc(el){const r=await faceapi.detectSingleFace(el,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.5})).withFaceLandmarks(true).withFaceDescriptor();return r?Array.from(r.descriptor):null}
+const faDist=(a,b)=>{let t=0;for(let i=0;i<a.length;i++){const d=a[i]-b[i];t+=d*d}return Math.sqrt(t)};
 function flStop(){if(FL){clearInterval(FL.timer);FL.stream.getTracks().forEach(t=>t.stop());FL=null}}
-// one frame in -> next state + hint out. f = {n faces, w face width, cx face centre x, blink 0..1, yaw nose offset / face width (+ = subject's left)}
+// one frame in -> next state + hint out. st.steps is the challenge list (blink / left / right). f = {n faces, w face width, cx face centre x, blink 0..1, yaw nose offset / face width (+ = subject's left)}
 function flStep(st,f){
  if(f.n===0)return 'ไม่พบใบหน้า กรุณาให้ใบหน้าอยู่ในกรอบ';
  if(f.n>1)return 'พบมากกว่า 1 ใบหน้า กรุณาให้เหลือคนเดียว';
  if(f.w<.28)return 'ขยับเข้าใกล้กล้องอีกนิด';
  if(f.w>.85)return 'ถอยห่างจากกล้องอีกนิด';
  if(Math.abs(f.cx-.5)>.22)return 'ให้ใบหน้าอยู่กลางกรอบ';
- if(st.i===0){
+ const c=st.steps[st.i];
+ if(c==='blink'){
   if(Math.abs(f.yaw)>FL_CENTER&&!st.closed)return 'มองกล้องตรง ๆ แล้วกะพริบตา 1 ครั้ง';
-  if(f.blink>.5)st.closed=1;else if(st.closed&&f.blink<.4){st.closed=0;st.i=1;st.hold=0}
- }else if(st.i===1){st.hold=f.yaw>FL_TURN?st.hold+1:0;if(st.hold>=3){st.i=2;st.hold=0}}
- else if(st.i===2){st.hold=f.yaw<-FL_TURN?st.hold+1:0;if(st.hold>=3){st.i=3;st.hold=0}}
- return FL_STEPS[st.i]||'';
+  if(f.blink>.5)st.closed=1;else if(st.closed&&f.blink<.4){st.closed=0;st.i++;st.hold=0}
+ }else if(c==='left'){st.hold=f.yaw>FL_TURN?st.hold+1:0;if(st.hold>=3){st.i++;st.hold=0}}
+ else if(c==='right'){st.hold=f.yaw<-FL_TURN?st.hold+1:0;if(st.hold>=3){st.i++;st.hold=0}}
+ return FL_LBL[st.steps[st.i]]||'';
 }
 function flFeatures(res){
  const n=(res.faceLandmarks||[]).length;if(n!==1)return{n};
@@ -699,7 +713,7 @@ function flFeatures(res){
 }
 function flRender(){
  const el=$('#fls');if(!el||!FL)return;
- el.innerHTML=FL_STEPS.map((t,i)=>`<span class="chip ${i<FL.st.i?'c-ok':i===FL.st.i?'c-p':''}">${i<FL.st.i?'✓':i+1}. ${t}</span>`).join('');
+ el.innerHTML=FL.st.steps.map((k,i)=>`<span class="chip ${i<FL.st.i?'c-ok':i===FL.st.i?'c-p':''}">${i<FL.st.i?'✓':i+1}. ${FL_LBL[k]}</span>`).join('')+(FL.mode==='verify'?`<span class="chip ${FL.st.i>=FL.st.steps.length?'c-p':''}">${FL.st.i>=FL.st.steps.length?'':FL.st.steps.length+1+'. '}เทียบกับใบหน้าที่ลงทะเบียน${FL.st.i>=FL.st.steps.length?'…':''}</span>`:'');
 }
 function flFail(name){
  flStop();
@@ -709,60 +723,85 @@ function flFail(name){
   :name==='timeout'?'ทำตามขั้นตอนไม่สำเร็จภายในเวลาที่กำหนด อยู่ในที่ที่มีแสงเพียงพอ ไม่สวมแว่นกันแดดหรือหน้ากาก แล้วกด “ลองอีกครั้ง”'
   :name==='model'?'โหลดตัวตรวจจับใบหน้าไม่สำเร็จ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วกด “ลองอีกครั้ง”'
   :`เปิดกล้องไม่สำเร็จ (${esc(name||'error')})`;
- modal(`<h3>ลงทะเบียนใบหน้า</h3><div class="bx e mt">${ic('alert',18)}<span>${msg}</span></div><div class="btns"><button class="btn w" data-act="flretry">ลองอีกครั้ง</button><button class="btn ghost w" data-act="flclose">ยกเลิก</button></div>`);
- log('เจ้าของบัญชี','auth','ลงทะเบียนใบหน้า — ไม่สำเร็จ ('+(name||'error')+')');
+ modal(`<h3>${FL_MODE==='verify'?'ยืนยันตัวตนด้วยใบหน้า':'ลงทะเบียนใบหน้า'}</h3><div class="bx e mt">${ic('alert',18)}<span>${msg}</span></div>${FL_MODE==='verify'?`<div class="bx w mt">${ic('lock',18)}<span><b>ยังไม่ได้บันทึกการเปลี่ยนแปลง</b></span></div>`:''}<div class="btns"><button class="btn w" data-act="flretry">ลองอีกครั้ง</button><button class="btn ghost w" data-act="flclose">ยกเลิก</button></div>`);
+ log('เจ้าของบัญชี','auth',(FL_MODE==='verify'?'ยืนยันตัวตนด้วยใบหน้า':'ลงทะเบียนใบหน้า')+' — ไม่สำเร็จ ('+(name||'error')+')');
 }
-async function flOpen(){
- flStop();const seq=++FL_SEQ;
+async function flOpen(mode){
+ flStop();const seq=++FL_SEQ;FL_MODE=mode||'enroll';const m=FL_MODE;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('เบราว์เซอร์นี้ใช้กล้องไม่ได้ (ต้องเปิดผ่าน https หรือ localhost)');return}
- modal(`<h3>ลงทะเบียนใบหน้า</h3><p class="sub" id="flt">กำลังเปิดกล้อง…</p><div id="flv" style="position:relative;border-radius:14px;overflow:hidden;background:#000;height:min(44vh,44dvh,125vw)"><video playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video><div id="flg" style="position:absolute;left:50%;top:50%;height:86%;aspect-ratio:.78;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 999px #0007;transition:border-color .15s"></div></div><div id="fls" class="filt" style="justify-content:center;flex-wrap:wrap;margin-top:10px"></div><p class="xs mut ctr" id="fldbg"></p><div class="btns"><button class="btn ghost w" data-act="flclose">ยกเลิก</button></div>`);
+ const first=m==='verify'&&!S.faceTpl;
+ modal(`<h3>${m==='verify'?'ยืนยันตัวตนด้วยใบหน้า':'ลงทะเบียนใบหน้า'}</h3><p class="sub" id="flt">กำลังเปิดกล้อง…</p>${m==='verify'&&FV?`<p class="xs mut ctr" style="margin-top:-8px">${esc(FV.reason)}</p>`:''}${first?`<div class="bx i sm">${ic('info',18)}<span>บัญชีนี้ยังไม่มีใบหน้าที่ลงทะเบียน ระบบจะใช้ใบหน้าที่สแกนครั้งนี้เป็นใบหน้าอ้างอิง</span></div>`:''}<div id="flv" style="position:relative;border-radius:14px;overflow:hidden;background:#000;height:min(40vh,40dvh,115vw);margin-top:8px"><video playsinline muted autoplay style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video><div id="flg" style="position:absolute;left:50%;top:50%;height:86%;aspect-ratio:.78;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 999px #0007;transition:border-color .15s"></div><div id="flo" role="status" aria-live="polite" style="position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#140e32b3;color:#fff;text-align:center;padding:16px;font-size:15px"><div class="spin"></div><b id="flot"></b><span class="xs" id="flos" style="opacity:.85"></span></div></div><div id="fls" class="filt" style="justify-content:center;flex-wrap:wrap;margin-top:10px"></div><p class="xs mut ctr" id="fldbg"></p><div class="btns"><button class="btn ghost w" data-act="flclose">${m==='verify'?'ยกเลิก (ยังไม่บันทึก)':'ยกเลิก'}</button></div>`);
  let stream;
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480}},audio:false})}
  catch(err){if(seq===FL_SEQ&&$('#flv'))flFail(err&&err.name);return}
  const v=$('#flv video');if(seq!==FL_SEQ||!v){stream.getTracks().forEach(t=>t.stop());return}
  v.srcObject=stream;v.play().catch(()=>{});
- const t=$('#flt');if(t)t.textContent='กำลังโหลดตัวตรวจจับใบหน้า…';
+ const t=$('#flt');if(t)t.textContent='กำลังโหลดตัวตรวจจับใบหน้า…';flBusy('กำลังโหลดตัวตรวจจับใบหน้า…','ครั้งแรกอาจใช้เวลาสักครู่');
  let lm;
- try{lm=window.__flStub?{detectForVideo:window.__flStub}:await flInit()}catch(_){if(seq===FL_SEQ&&$('#flv'))flFail('model');else stream.getTracks().forEach(t=>t.stop());return}
+ try{[lm]=await Promise.all([window.__flStub?{detectForVideo:window.__flStub}:flInit(),window.__faDesc?0:faInit()])}catch(_){if(seq===FL_SEQ&&$('#flv'))flFail('model');else stream.getTracks().forEach(t=>t.stop());return}
  if(seq!==FL_SEQ||!$('#flv')){stream.getTracks().forEach(t=>t.stop());return}
- const now=Date.now();
- FL={stream,v,lm,st:{i:0,hold:0,closed:0},t0:now,tStep:now,busy:0,lastTs:0,timer:setInterval(flTick,66)};
+ const now=Date.now(),steps=m==='enroll'||first?['blink','left','right']:['blink',Math.random()<.5?'left':'right'];
+ flBusy('');FL={mode:m,first,stream,v,lm,st:{i:0,hold:0,closed:0,steps},desc:[],lastD:0,dbusy:0,doneAt:0,t0:now,tStep:now,busy:0,lastTs:0,timer:setInterval(flTick,66)};
  flRender();
 }
+function flBusy(title,sub){const o=$('#flo');if(!o)return;o.style.display=title?'flex':'none';if(title){$('#flot').textContent=title;$('#flos').textContent=sub||''}}
+function flFinish(){
+ const m=FL.mode,first=FL.first,desc=FL.desc.map(x=>x.d);flBusy(m==='enroll'||first?'บันทึกใบหน้าแล้ว':'กำลังตรวจผล…','');flStop();FL_SEQ++;
+ if(m==='enroll'){S.faceTpl=desc.slice(0,4);log('เจ้าของบัญชี','auth','ลงทะเบียนใบหน้า (Face Enrollment) + Liveness (กะพริบตา หันซ้าย หันขวา) — สำเร็จ');S.enroll='intro';modal('');stack().push({s:'regdone'});render();return}
+ if(!FV){modal('');return}
+ const pass=(msg)=>{log('เจ้าของบัญชี','auth','ยืนยันตัวตน: Face Recognition + Liveness — ผ่าน'+(msg||''),FV.reason);const cb=FV.onPass;FV=null;modal('');cb()};
+ if(first){S.faceTpl=desc.slice(0,4);pass(' (ตั้งเป็นใบหน้าอ้างอิง)');return}
+ const ds=desc.map(d=>Math.min(...S.faceTpl.map(t=>faDist(d,t)))),mn=Math.min(...ds),mx=Math.max(...ds);
+ if(mn<FA_MATCH&&mx<FA_MAX){pass(` (ระยะห่างใบหน้า ${mx.toFixed(2)})`);return}
+ FV.fails++;FV.err=mx<FA_MAX+.1?'ยืนยันไม่แน่ใจ':'ใบหน้าไม่ตรง';
+ log('เจ้าของบัญชี','auth',`ยืนยันตัวตน: Face Recognition — ไม่ผ่าน (${FV.err}, ระยะห่าง ${mn.toFixed(2)}–${mx.toFixed(2)}) ไม่บันทึกข้อมูล`,FV.reason);
+ FV.mode='fail';renderFV();
+}
 function flTick(){
- if(!FL||FL.busy)return;const v=FL.v;
+ if(!FL||FL.busy)return;const me=FL,v=FL.v;
  if(!document.body.contains(v)){flStop();return}
  const now=Date.now();
  if(!v.videoWidth){if(now-FL.t0>8000)flFail('noframes');return}
  FL.busy=1;
  try{
   const ts=Math.max(performance.now(),FL.lastTs+1);FL.lastTs=ts;
-  const f=flFeatures(FL.lm.detectForVideo(v,ts)),prev=FL.st.i,hint=flStep(FL.st,f);
+  const f=flFeatures(FL.lm.detectForVideo(v,ts)),prev=FL.st.i;let hint=flStep(FL.st,f);
+  const done=FL.st.i>=FL.st.steps.length;
   if(FL.st.i!==prev){FL.tStep=now;flRender()}
-  if(FL.st.i>=3){flStop();FL_SEQ++;log('เจ้าของบัญชี','auth','ลงทะเบียนใบหน้า (Face Enrollment) + Liveness (กะพริบตา หันซ้าย หันขวา) — สำเร็จ');S.enroll='intro';modal('');stack().push({s:'regdone'});render();return}
+  if(done&&!FL.doneAt){FL.doneAt=now;flRender()}
+  // face descriptors are sampled while the face is frontal; at least one must be taken after the last challenge so the same person does both
+  if(f.n===1&&Math.abs(f.yaw)<FL_CENTER&&f.w>=.28&&f.w<=.85&&!FL.dbusy&&now-FL.lastD>600&&FL.desc.length<6){
+   FL.lastD=now;FL.dbusy=1;const t=now;
+   Promise.resolve((window.__faDesc||faDesc)(me.v)).then(d=>{if(d&&FL===me)me.desc.push({d,t})}).catch(()=>{}).finally(()=>{me.dbusy=0});
+  }
+  if(done){
+   const need=FL.mode==='enroll'||FL.first?3:2;
+   if(FL.desc.length>=need&&FL.desc.some(x=>x.t>=FL.doneAt)){flFinish();return}
+   hint='มองกล้องตรง ๆ ค้างไว้สักครู่…';
+   const k=Math.min(FL.desc.length,need);
+   flBusy(FL.mode==='enroll'||FL.first?'กำลังบันทึกใบหน้า…':'กำลังเทียบใบหน้ากับที่ลงทะเบียน…',`มองกล้องตรง ๆ ค้างไว้ · ${k}/${need}`);
+  }
   if(now-FL.tStep>20000){flFail('timeout');return}
   const t=$('#flt'),g=$('#flg');if(t)t.textContent=hint;if(g)g.style.borderColor=f.n===1?'#34d399':'#fff';
-  if(location.hash==='#dbg'){const d=$('#fldbg');if(d)d.textContent=f.n===1?`yaw ${f.yaw.toFixed(2)} blink ${f.blink.toFixed(2)} w ${f.w.toFixed(2)}`:'faces '+f.n}
+  if(location.hash==='#dbg'){const d=$('#fldbg');if(d)d.textContent=f.n===1?`yaw ${f.yaw.toFixed(2)} blink ${f.blink.toFixed(2)} w ${f.w.toFixed(2)} desc ${FL.desc.length}`:'faces '+f.n}
  }catch(e){flFail('model')}
  finally{if(FL)FL.busy=0}
 }
 // release the camera while the page is hidden, restart the steps when it is shown again
-document.addEventListener('visibilitychange',()=>{if(!$('#flv'))return;if(document.hidden){flStop();FL_SEQ++}else if(!FL)flOpen()});
+document.addEventListener('visibilitychange',()=>{if(!$('#flv'))return;if(document.hidden){flStop();FL_SEQ++}else if(!FL)flOpen(FL_MODE)});
 function modal(h){$('#modal').innerHTML=h?`<div class="ov" data-ovclose><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`:''}
 let CB=null;
 function confirmBox(t,b,[ok,kind],cb){FV=null;CB=cb;modal(`<h3>${esc(t)}</h3><p class="sub">${b}</p><div class="btns"><button class="btn ${kind||''} w" data-act="cbok">${esc(ok)}</button><button class="btn ol w" data-act="close">ยกเลิก</button></div>`)}
 const empty=(icn,t,s,btn)=>`<div class="empty"><div class="ico">${ic(icn,26)}</div><b>${t}</b><p class="sm" style="margin:4px 0 12px">${s}</p>${btn||''}</div>`;
 
 /* ---------- face verification (FR-SEC) ---------- */
-function verifyFace(reason,onPass){FV={reason,onPass,mode:'intro',sim:'pass',fails:0,err:''};renderFV()}
+function verifyFace(reason,onPass){FV={reason,onPass,mode:'intro',fails:0,err:''};faPrefetch();renderFV()}
 function renderFV(){if(!FV){modal('');return}const f=FV;let h='';
- if(f.mode==='intro'||f.mode==='scan'){h=`<h3>ยืนยันตัวตนด้วยใบหน้า</h3><p class="sub">Face Recognition + Liveness Detection<br>${esc(f.reason)}</p><div class="facebox ${f.mode==='scan'?'scan':''}">${FACE}<div class="ln"></div></div><p class="ctr sm" id="fvtx" aria-live="polite">${f.mode==='scan'?'มองตรงที่กล้อง…':'จัดใบหน้าให้อยู่ในกรอบ อยู่ในที่มีแสงเพียงพอ'}</p>${f.mode==='intro'?`<div class="ctr"><span class="xs mut">ผลจำลองสำหรับเดโม</span><div class="filt" style="justify-content:center;margin-top:6px"><button class="${f.sim==='pass'?'on':''}" data-act="fvsim" data-v="pass">ผ่าน</button><button class="${f.sim==='fail'?'on':''}" data-act="fvsim" data-v="fail">ไม่ผ่าน</button></div></div><div class="btns"><button class="btn w" data-act="fvscan">${ic('face',20)} เริ่มสแกนใบหน้า</button><button class="btn ol w" data-act="fvcancel">ยกเลิก (ยังไม่บันทึก)</button></div>`:''}`}
- else if(f.mode==='fail'){const left=3-f.fails;h=`<div class="big-no">${ic('x',40)}</div><h3>ยืนยันตัวตนไม่ผ่าน</h3><p class="sub">ไม่สามารถยืนยันตัวตนได้ในครั้งนี้ กรุณาตรวจแสง ตำแหน่งใบหน้า และถอดสิ่งที่บดบังใบหน้า</p><div class="bx e">${ic('lock',18)}<span><b>ยังไม่ได้บันทึกการเปลี่ยนแปลง</b> ข้อมูลที่แก้ไขยังอยู่ในหน้าจอ และจะบันทึกได้เมื่อยืนยันตัวตนสำเร็จ</span></div><div class="btns"><button class="btn w" data-act="fvretry" ${left>0?'':'disabled'}>${ic('refresh',18)} ลองสแกนอีกครั้ง ${left>0?`(เหลือ ${left} ครั้ง)`:'(ครบจำนวนครั้ง)'}</button><button class="btn ol w" data-act="fvmfa">${ic('mobile',18)} ยืนยันด้วยรหัส OTP (MFA)</button><button class="btn ol w" data-act="fvman">${ic('users',18)} ขอตรวจสอบโดยเจ้าหน้าที่ (Manual)</button><button class="btn ghost w" data-act="fvcancel">ยกเลิก</button></div><p class="wm">Open Decision: กรณี FR ไม่ผ่าน จะให้ใช้ MFA ได้ทันที หรือต้อง Manual ก่อน — เดโมแสดงทั้งสองทาง</p>`}
+ if(f.mode==='intro'||f.mode==='scan'){h=`<h3>ยืนยันตัวตนด้วยใบหน้า</h3><p class="sub">Face Recognition + Liveness Detection<br>${esc(f.reason)}</p><div class="facebox">${FACE}</div><p class="ctr sm" id="fvtx" aria-live="polite">กะพริบตาและหันหน้าตามที่ระบบบอก แล้วระบบจะเทียบกับใบหน้าที่ลงทะเบียน</p>${f.mode==='intro'?`<div class="btns"><button class="btn w" data-act="fvscan">${ic('face',20)} เริ่มสแกนใบหน้า</button><button class="btn ol w" data-act="fvcancel">ยกเลิก (ยังไม่บันทึก)</button></div>`:''}`}
+ else if(f.mode==='fail'){const left=3-f.fails;h=`<div class="big-no">${ic('x',40)}</div><h3>ยืนยันตัวตนไม่ผ่าน</h3><p class="sub">${esc(f.err||'ไม่สามารถยืนยันตัวตนได้')}ในครั้งนี้ กรุณาตรวจแสง ตำแหน่งใบหน้า และถอดสิ่งที่บดบังใบหน้า</p><div class="bx e">${ic('lock',18)}<span><b>ยังไม่ได้บันทึกการเปลี่ยนแปลง</b> ข้อมูลที่แก้ไขยังอยู่ในหน้าจอ และจะบันทึกได้เมื่อยืนยันตัวตนสำเร็จ</span></div><div class="btns"><button class="btn w" data-act="fvretry" ${left>0?'':'disabled'}>${ic('refresh',18)} ลองสแกนอีกครั้ง ${left>0?`(เหลือ ${left} ครั้ง)`:'(ครบจำนวนครั้ง)'}</button><button class="btn ol w" data-act="fvmfa">${ic('mobile',18)} ยืนยันด้วยรหัส OTP (MFA)</button><button class="btn ol w" data-act="fvman">${ic('users',18)} ขอตรวจสอบโดยเจ้าหน้าที่ (Manual)</button><button class="btn ghost w" data-act="fvcancel">ยกเลิก</button></div><p class="wm">Open Decision: กรณี FR ไม่ผ่าน จะให้ใช้ MFA ได้ทันที หรือต้อง Manual ก่อน — เดโมแสดงทั้งสองทาง</p>`}
  else if(f.mode==='mfa'){h=`<div class="big-ok" style="background:var(--soft);color:var(--p)">${ic('mobile',38)}</div><h3>ยืนยันด้วยรหัส OTP</h3><p class="sub">ส่งรหัส 6 หลักไปที่ ${esc(S.data.personal.phone.replace(/\d(?=\d{4})/g,'x'))} (จำลอง)</p>${otpBox('mf',f.err)}<p class="ctr xs mut mt">รหัสจำลองสำหรับเดโม: <b>123456</b></p>${f.err?`<p class="ctr sm" style="color:var(--bad)">${esc(f.err)}</p>`:''}<div class="btns"><button class="btn w" data-act="fvmfaok">ยืนยันรหัส</button><button class="btn ol w" data-act="fvback">ย้อนกลับ</button></div>`}
  else if(f.mode==='manual'){h=`<div class="big-ok" style="background:var(--blueb);color:var(--blue)">${ic('send',36)}</div><h3>ส่งคำขอตรวจสอบแล้ว</h3><p class="sub">เลขอ้างอิง ${esc(f.ref)} · เจ้าหน้าที่จะติดต่อกลับตามช่องทางที่ลงทะเบียนไว้</p><div class="bx w">${ic('alert',18)}<span>การแก้ไขครั้งนี้ <b>ยังไม่ถูกบันทึก</b> จนกว่าการตรวจสอบจะเสร็จ</span></div><div class="btns"><button class="btn w" data-act="fvcancel">กลับไปหน้าแก้ไข</button></div>`}
  modal(h);if(f.mode==='mfa')setTimeout(()=>$('#modal .otp input')?.focus(),50)}
-function fvScan(){FV.mode='scan';renderFV();const steps=['มองตรงที่กล้อง…','กะพริบตา (ตรวจ Liveness)…','หันศีรษะไปทางซ้ายเล็กน้อย…','กำลังเปรียบเทียบกับใบหน้าที่ลงทะเบียน…'];let i=0;const t=setInterval(()=>{i++;const el=$('#fvtx');if(el&&steps[i])el.textContent=steps[i]},650);
- setTimeout(()=>{clearInterval(t);if(!FV)return;if(FV.sim==='pass'){log('เจ้าของบัญชี','auth','ยืนยันตัวตน: Face Recognition + Liveness — ผ่าน',FV.reason);const cb=FV.onPass;FV=null;modal('');cb()}else{FV.fails++;log('เจ้าของบัญชี','auth','ยืนยันตัวตน: Face Recognition — ไม่ผ่าน (ไม่บันทึกข้อมูล)',FV.reason);FV.mode='fail';renderFV()}},2700)}
 function otpBox(id,err){return`<div class="otp ${err?'err':''}" id="${id}">${[0,1,2,3,4,5].map(()=>`<input inputmode="numeric" maxlength="1" aria-label="ตัวเลข OTP">`).join('')}</div>`}
 const otpVal=id=>[...document.querySelectorAll(`#${id} input`)].map(i=>i.value).join('');
 
@@ -805,7 +844,7 @@ SCR.reg1=()=>{const r=S.reg,e=S.regErr||{};return{ob:1,html:`${obTop('ลงท�
 SCR.reg2=()=>{const d=S.dopa;return{ob:1,html:`${obTop('ลงทะเบียน',2)}${d==='fail'?`<div class="big-no">${ic('x',40)}</div><h1 class="t ctr">ข้อมูลไม่ตรงกับฐานข้อมูล</h1><p class="ctr mut">กรุณาตรวจสอบบัตรและสแกนใหม่อีกครั้ง หากยังไม่ผ่าน ติดต่อเจ้าหน้าที่</p><div class="stk mt"><button class="btn w" data-act="dopa">ตรวจสอบอีกครั้ง</button></div>`:d==='ok'?`<div class="big-ok">${ic('check',44)}</div><h1 class="t ctr">ตรวจสอบข้อมูลสำเร็จ</h1><p class="ctr mut sm">(DOPA — ผลจำลอง)</p><div class="card"><div class="vrow"><span>ชื่อ-นามสกุล</span><b>${esc(S.reg.name)}</b></div><div class="vrow"><span>เลขประจำตัวประชาชน</span><b>${esc(maskId('บัตรประชาชน',S.reg.idno))}</b></div><div class="vrow" style="border:0"><span>วันเดือนปีเกิด</span><b>${esc(fmtDob(S.reg.dob))}</b></div></div><div class="bx o sm mt">${ic('check',18)}<span>ข้อมูลตรงตามฐานข้อมูลกรมการปกครอง (จำลอง)</span></div><div class="stk mt"><button class="btn w" data-go="reg3">ถัดไป</button></div>`:`<div class="ctr" style="padding:40px 0"><div class="spin"></div><p class="mut">กำลังตรวจสอบกับ DOPA (จำลอง)…</p><button class="btn ghost sm" data-act="dopafail">จำลองกรณีข้อมูลไม่ตรง</button></div>`}`,after:()=>{if(!d){clearTimeout(S._dt);S._dt=setTimeout(()=>{if(cur().s==='reg2'&&!S.dopa){S.dopa='ok';log('ระบบ','auth','ตรวจสอบข้อมูลบัตรกับ DOPA — ผ่าน (จำลอง)');render()}},1600)}}}};
 SCR.reg3=()=>({ob:1,html:`${obTop('ลงทะเบียน',3)}<div class="ctr"><div class="big-ok" style="background:var(--soft);color:var(--p)">${ic('mobile',38)}</div><h1 class="t">กรอกรหัส OTP</h1><p class="mut sm">ที่ส่งไปยังเบอร์ ${esc(S.reg.phone)}</p></div>${otpBox('ro',S.otpErr)}<p class="ctr sm" style="color:var(--bad);min-height:1.4em">${S.otpErr||''}</p><p class="ctr sm mut">ไม่ได้รับรหัส? <span id="rs">ส่งอีกครั้ง (<b id="cd">58</b>s)</span></p><p class="ctr xs mut">รหัสจำลองสำหรับเดโม: <b>123456</b></p><div class="stk mt"><button class="btn w" data-act="otp">ถัดไป</button></div>`,after:()=>{let n=58;otpT=setInterval(()=>{n--;const el=$('#cd');if(!el){clearInterval(otpT);return}if(n<=0){clearInterval(otpT);$('#rs').innerHTML='<button class="btn ghost sm" data-act="resend">ส่งอีกครั้ง</button>'}else el.textContent=n},1000);setTimeout(()=>$('#ro input')?.focus(),50)}});
 SCR.reg4=()=>({ob:1,html:`${obTop('ลงทะเบียน',4)}<div class="ctr"><div class="big-ok" style="background:var(--soft);color:var(--p)">${ic('lock',36)}</div><h1 class="t">ตั้งรหัส PIN 6 หลัก</h1><p class="mut sm">สำหรับเข้าใช้งานแอป</p></div><div class="pinr" id="p1">${[...Array(6)].map(()=>'<input type="password" inputmode="numeric" maxlength="1" aria-label="PIN">').join('')}</div><p class="ctr sm mt">ยืนยันรหัส PIN อีกครั้ง</p><div class="pinr" id="p2">${[...Array(6)].map(()=>'<input type="password" inputmode="numeric" maxlength="1" aria-label="ยืนยัน PIN">').join('')}</div><ul class="rules" id="prl"><li data-r="len">${ic('check',16)} PIN 6 หลัก</li><li data-r="weak">${ic('check',16)} ไม่ใช้เลขเรียงหรือเลขซ้ำที่คาดเดาง่าย</li><li data-r="eq">${ic('check',16)} รหัสทั้งสองช่องตรงกัน</li></ul><div class="stk"><button class="btn w" data-act="pin" id="pinb" disabled>สร้างบัญชี</button></div>`,after:()=>setTimeout(()=>$('#p1 input')?.focus(),50)});
-SCR.face=()=>({ob:1,html:`${obTop('ลงทะเบียนใบหน้า')}<p class="ctr mut sm" style="margin-top:0">Face Enrollment — ใช้ยืนยันตัวตนทุกครั้งที่บันทึกข้อมูล</p><div class="facebox">${FACE}</div><div class="tips"><div>${ic('eye',22)}มองกล้องตรง</div><div>${ic('glasses',22)}ไม่สวมแว่นกันแดด</div><div>${ic('sun',22)}อยู่ในที่มีแสงเพียงพอ</div></div><ol class="rules" style="margin-left:20px"><li style="color:var(--ink)">กะพริบตา 1 ครั้ง</li><li style="color:var(--ink)">หันหน้าไปทางซ้าย</li><li style="color:var(--ink)">หันหน้าไปทางขวา</li></ol><div class="stk mt"><button class="btn w" data-act="enroll">${ic('face',20)} สแกนใบหน้า</button></div><p class="xs mut ctr mt">ตรวจ Liveness บนเครื่องของคุณ ไม่บันทึกและไม่ส่งภาพใบหน้าออกไปที่ไหน</p>`,after:()=>{flInit().catch(()=>{})}});
+SCR.face=()=>({ob:1,html:`${obTop('ลงทะเบียนใบหน้า')}<p class="ctr mut sm" style="margin-top:0">Face Enrollment — ใช้ยืนยันตัวตนทุกครั้งที่บันทึกข้อมูล</p><div class="facebox">${FACE}</div><div class="tips"><div>${ic('eye',22)}มองกล้องตรง</div><div>${ic('glasses',22)}ไม่สวมแว่นกันแดด</div><div>${ic('sun',22)}อยู่ในที่มีแสงเพียงพอ</div></div><ol class="rules" style="margin-left:20px"><li style="color:var(--ink)">กะพริบตา 1 ครั้ง</li><li style="color:var(--ink)">หันหน้าไปทางซ้าย</li><li style="color:var(--ink)">หันหน้าไปทางขวา</li></ol><div class="stk mt"><button class="btn w" data-act="enroll">${ic('face',20)} สแกนใบหน้า</button></div><p class="xs mut ctr mt">ตรวจ Liveness บนเครื่องของคุณ ไม่บันทึกและไม่ส่งภาพใบหน้าออกไปที่ไหน</p>`,after:()=>faPrefetch()});
 SCR.regdone=()=>({ob:1,html:`<div style="margin:auto 0" class="ctr"><div class="big-ok" style="width:110px;height:110px">${ic('check',56)}</div><h1 class="t">ลงทะเบียนสำเร็จ</h1><p class="mut">คุณสามารถเริ่มจัดการข้อมูลและบันทึกความประสงค์ได้แล้ว</p><div class="stk mt2"><button class="btn w" data-act="enter">เข้าสู่หน้าหลัก</button></div></div>`});
 
 /* owner */
@@ -917,11 +956,11 @@ const ACT={
  otp(){if(otpVal('ro')==='123456'){S.otpErr='';log('ระบบ','auth','ยืนยันเบอร์โทรด้วย OTP — สำเร็จ (จำลอง)');go('reg4')}else{S.otpErr='รหัส OTP ไม่ถูกต้อง กรุณาลองใหม่';render()}},
  resend(){toast('ส่งรหัส OTP ใหม่แล้ว (จำลอง)');render()},
  pin(){S.pin=[...document.querySelectorAll('#p1 input')].map(i=>i.value).join('');log('เจ้าของบัญชี','auth','ตั้งรหัส PIN สำเร็จ');S.enroll='intro';go('face')},
- enroll(){flOpen()},flclose(){flStop();FL_SEQ++;modal('')},flretry(){flOpen()},
+ enroll(){flOpen('enroll')},flclose(){flStop();FL_SEQ++;if(FV){FV.mode='intro';renderFV()}else modal('')},flretry(){flOpen(FL_MODE)},
  enter(){S.onboarded=true;const n=S.reg.name.trim();if(n){S.data.personal.name=n;S.data.personal.phone=S.reg.phone;S.data.personal.email=S.reg.email;S.data.personal.idno=S.reg.idno;S.data.personal.dob=S.reg.dob}rootTo('dash')},
  save:()=>saveForm(),
  close(){FV=null;modal('')},cbok(){modal('');const c=CB;CB=null;c&&c()},
- fvsim(el){FV.sim=el.dataset.v;renderFV()},fvscan:()=>fvScan(),fvretry:()=>fvScan(),
+ fvscan:()=>flOpen('verify'),fvretry:()=>flOpen('verify'),
  fvcancel(){FV=null;modal('');toast('ยังไม่ได้บันทึกการเปลี่ยนแปลง')},
  fvmfa(){FV.mode='mfa';FV.err='';renderFV()},fvback(){FV.mode='fail';renderFV()},
  fvmfaok(){if(otpVal('mf')==='123456'){log('เจ้าของบัญชี','auth','ยืนยันตัวตนสำรองด้วย OTP (MFA) — ผ่าน',FV.reason);const cb=FV.onPass;FV=null;modal('');cb()}else{FV.err='รหัสไม่ถูกต้อง';log('เจ้าของบัญชี','auth','ยืนยันตัวตนสำรองด้วย OTP (MFA) — ไม่ผ่าน');renderFV()}},
