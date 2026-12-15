@@ -1,0 +1,13 @@
+/* VOICE: calm, warm, trustworthy — a life-planning app that never feels morbid
+   IDEA: a real shipped mobile app that also opens as a full web app (container queries switch layout)
+   PICTURE: the working app itself; a tree-and-family illustration on welcome, face/ID simulations
+   COLOUR and TYPE: purple primary, blue secondary (brief), soft lavender ground; IBM Plex Sans Thai
+   LAYOUT: web = sidebar + content grid; mobile = gradient header + bottom tabs; phone-frame preview toggle */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2fd,#0e0b1c);--card:light-dark(#fff,#191531);--ink:light-dark(#1d1a38,#ecebfa);--mut:light-dark(#6b6891,#a5a1c6);--line:light-dark(#e5e0f8,#2c2750);--soft:light-dark(#efebff,#231d44);--p:#6b4ef0;--p2:#8a6dff;--b:#4a86f0;--ok:light-dark(#15803d,#4ade80);--okb:light-dark(#e7f7ec,#12301e);--warn:light-dark(#b45309,#fbbf24);--warnb:light-dark(#fdf3e2,#33260d);--bad:light-dark(#c62828,#f87171);--badb:light-dark(#fdeaea,#3a1616);--blue:light-dark(#1d5fd1,#7fb0ff);--blueb:light-dark(#e6efff,#15254a);--grad:linear-gradient(135deg,#7a57f7 0%,#6b4ef0 45%,#4f8cf2 100%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font-plex),'Noto Sans Thai',system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
