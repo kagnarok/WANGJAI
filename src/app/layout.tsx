@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { IBM_Plex_Sans_Thai } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { DemoFrame } from '@/components/layout/DemoFrame';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import './globals.css';
 
 const plex = IBM_Plex_Sans_Thai({
@@ -21,7 +22,10 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="th" className={plex.variable}>
+    <html lang="th" className={plex.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <DemoFrame>{children}</DemoFrame>
       </body>

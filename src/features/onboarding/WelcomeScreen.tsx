@@ -3,16 +3,15 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
-import { BrandLogo } from '@/components/ui/Art';
+import { Art } from '@/components/ui/Art';
 import { Icon } from '@/components/ui/Icon';
-import { TreeIllustration } from '@/components/ui/Illustrations';
 import type { IconName } from '@/components/ui/icon-paths';
 import { useDemoStore } from '@/store/demo-store';
 
-const FEATURES: { icon: IconName; text: string }[] = [
-  { icon: 'edit', text: 'บันทึกความประสงค์' },
-  { icon: 'coins', text: 'จัดการทรัพย์สินและเอกสาร' },
-  { icon: 'shield', text: 'ส่งต่อข้อมูลอย่างปลอดภัย' },
+const FEATURES: { icon: IconName; lines: string[] }[] = [
+  { icon: 'clipcheck', lines: ['บันทึกความประสงค์'] },
+  { icon: 'fileheart', lines: ['จัดการทรัพย์สิน', 'และเอกสาร'] },
+  { icon: 'shieldlock', lines: ['ส่งต่อข้อมูล', 'อย่างปลอดภัย'] },
 ];
 
 export function WelcomeScreen() {
@@ -33,42 +32,47 @@ export function WelcomeScreen() {
   };
 
   return (
-    <>
-      <div className="only-n">
-        <div className="hero">
-          <div className="hero-logo">
-            <BrandLogo size={64} />
-          </div>
-          <h2>WANGJAI</h2>
-          <div className="th">วางใจ</div>
-          <p>วางแผนชีวิต ฝากความตั้งใจ ส่งต่อสิ่งสำคัญให้คนที่ไว้ใจ</p>
-          <TreeIllustration />
-        </div>
+    <div className="welcome">
+      <div className="only-n wl-top">
+        <Art name="logoClear" width={88} className="wl-logo" preload />
+        <h2>WANGJAI</h2>
+        <div className="th">วางใจ</div>
+        <p>
+          วางแผนชีวิต ฝากความตั้งใจ
+          <br />
+          ส่งต่อสิ่งสำคัญให้คนที่ไว้ใจ
+        </p>
+        <Art name="tree" width={340} className="wl-tree" preload />
       </div>
-      <div className="stk" style={{ marginTop: 'auto' }}>
-        <div className="feat">
+      <div className="wl-bot">
+        <ul className="feat">
           {FEATURES.map((f) => (
-            <div key={f.text}>
-              <span className="ico">
-                <Icon name={f.icon} />
+            <li key={f.icon}>
+              <Icon name={f.icon} size={30} strokeWidth={1.8} />
+              <span>
+                {f.lines.map((l, i) => (
+                  <span key={l}>
+                    {i > 0 && <br />}
+                    {l}
+                  </span>
+                ))}
               </span>
-              {f.text}
-            </div>
+            </li>
           ))}
+        </ul>
+        <div className="stk">
+          <button className="btn w" onClick={() => nav.push('/owner/register')}>
+            เริ่มต้นใช้งาน
+          </button>
+          <button className="btn ol w" onClick={() => nav.push('/owner/login')}>
+            เข้าสู่ระบบ
+          </button>
         </div>
-        <button className="btn w" onClick={() => nav.push('/owner/register')}>
-          เริ่มต้นใช้งาน
-        </button>
-        <button className="btn ol w" onClick={() => nav.push('/owner/login')}>
-          เข้าสู่ระบบ
-        </button>
-        <button className="btn ghost w" onClick={useSampleAccount}>
+        <button className="wl-link" onClick={useSampleAccount}>
           ข้ามไปใช้บัญชีตัวอย่าง (เดโม)
         </button>
-        <p className="xs mut ctr">
-          Prototype: DOPA, Face Recognition, OTP, SMS/Push และการตรวจใบมรณะบัตรเป็นการจำลองทั้งหมด
-        </p>
+        <p className="wl-note">Prototype: DOPA, Face Recognition, OTP, SMS/Push และการตรวจใบมรณะบัตรเป็นการจำลองทั้งหมด</p>
       </div>
-    </>
+    </div>
   );
 }

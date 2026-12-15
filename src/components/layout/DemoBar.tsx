@@ -9,13 +9,14 @@ import { toast } from '@/store/toast-store';
 import type { Role, ViewMode } from '@/types/domain';
 import { VIEW_STORAGE_KEY } from './DemoFrame';
 import { useAppNavigation } from './NavigationGuard';
+import { ThemeToggle } from './ThemeToggle';
 
 const VIEWS: { view: ViewMode; label: string }[] = [
   { view: 'web', label: 'เว็บ' },
   { view: 'mob', label: 'มือถือ' },
 ];
 
-/** Demo-only controls: switch role, switch web/mobile frame, reset data. */
+/** Demo-only controls: switch role, switch web/mobile frame, light/dark theme, reset data. */
 export function DemoBar() {
   const router = useRouter();
   const nav = useAppNavigation();
@@ -86,6 +87,7 @@ export function DemoBar() {
           </button>
         ))}
       </div>
+      <ThemeToggle />
       <button className="rst" onClick={reset}>
         รีเซ็ตเดโม
       </button>

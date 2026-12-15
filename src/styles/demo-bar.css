@@ -66,6 +66,28 @@
   white-space: nowrap;
   flex: none;
 }
+.bar .thm {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #4a4180;
+  background: none;
+  color: #cfcbe8;
+  border-radius: 999px;
+  cursor: pointer;
+  flex: none;
+}
+.bar .thm::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.bar .thm:hover,
+.bar .rst:hover {
+  background: #2a2350;
+}
 .stage {
   height: calc(100dvh - 56px);
   display: flex;

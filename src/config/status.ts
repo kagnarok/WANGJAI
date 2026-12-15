@@ -27,6 +27,7 @@ export const AUDIT_KINDS: Record<AuditKind, [label: string, icon: IconName]> = {
   contact: ['ผู้รับรู้', 'users'],
   legacy: ['คำขอ Legacy', 'file'],
   access: ['การเข้าถึง', 'eye'],
+  ai: ['AI (จำลอง)', 'chip'],
 };
 
 /** Simulated one-time passcode used everywhere in the demo. */

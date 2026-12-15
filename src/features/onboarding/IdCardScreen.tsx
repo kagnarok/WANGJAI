@@ -35,9 +35,7 @@ export function IdCardScreen() {
   return (
     <>
       <OnboardingTop title="ลงทะเบียน" step={1} backHref="/owner/register" />
-      <h1 className="t ctr" style={{ fontSize: 20 }}>
-        ยืนยันตัวตนด้วยบัตรประชาชน
-      </h1>
+      <h1 className="t sec">ยืนยันตัวตนด้วยบัตรประชาชน</h1>
       <Art name="idCard" width={300} className="idc" alt="ภาพตัวอย่างบัตรประจำตัวประชาชน" preload />
       {scan === 'loading' && (
         <div className="ctr">
@@ -57,10 +55,13 @@ export function IdCardScreen() {
       )}
       {scan === 'idle' && (
         <>
-          <ul className="rules" style={{ marginLeft: 20 }}>
+          <ul className="chk">
             {STEPS.map((s) => (
-              <li key={s.text} style={{ color: 'var(--ink)' }}>
-                <Icon name={s.icon} size={18} /> {s.text}
+              <li key={s.text}>
+                <span className="ci">
+                  <Icon name={s.icon} size={20} />
+                </span>
+                {s.text}
               </li>
             ))}
           </ul>

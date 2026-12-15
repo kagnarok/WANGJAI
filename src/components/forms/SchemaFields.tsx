@@ -46,7 +46,9 @@ function Field({ field: f, ctx, api, prefix }: { field: FieldDef; ctx: Ctx; api:
   const path = prefix ? `${prefix}.${key}` : key;
   const value = ctx[key];
   const error = api.errors[path];
-  const cls = `fld ${f.full || ALWAYS_FULL.includes(f.t) ? 'full' : ''} ${error ? 'err' : ''}`.trim();
+  const cls = `fld ${f.full || ALWAYS_FULL.includes(f.t) ? 'full' : ''} ${error ? 'err' : ''} ${f.flag ? 'flag' : ''}`
+    .replace(/\s+/g, ' ')
+    .trim();
   const label = (
     <span>
       {f.l}
@@ -60,6 +62,11 @@ function Field({ field: f, ctx, api, prefix }: { field: FieldDef; ctx: Ctx; api:
   );
   const footer = (
     <>
+      {f.flag && (
+        <small className="flg">
+          <Icon name="alert" size={13} /> {f.flag}
+        </small>
+      )}
       {f.hint && <small className="hint">{f.hint}</small>}
       {error && <small className="em">{error}</small>}
     </>

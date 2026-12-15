@@ -19,6 +19,13 @@ export interface DisclosureDraft {
   assets: Record<AssetKey, boolean>;
 }
 
+/** One confirmed row from the document-scan review. `replaceIndex` overwrites an existing asset. */
+export interface ExtractedAssetInput {
+  key: AssetKey;
+  item: Ctx;
+  identity: string;
+  replaceIndex: number | null;
+}
 export interface LegacyRequestInput {
   cid: string;
   death: string;
@@ -42,6 +49,9 @@ interface Actions {
 
   saveSection: (key: SectionKey, draft: Ctx) => void;
   saveAssetCategory: (key: AssetKey, items: Ctx[]) => void;
+  /** Saves assets the owner reviewed from a scanned document (call only after identity verification). */
+  saveExtractedAssets: (file: string, rows: ExtractedAssetInput[], skipped: number) => void;
+  clearScanSession: () => void;
   saveContact: (id: string | null, draft: Ctx) => void;
   revokeContact: (id: string) => void;
   pairContact: (id: string) => void;
@@ -189,6 +199,41 @@ export const useDemoStore = create<DemoStore>()(
         notifyContacts('อัปเดตทรัพย์สินและภาระผูกพัน');
       },
 
+      saveExtractedAssets: (file, rows, skipped) => {
+        set((s) => {
+          rows.forEach(({ key, item, identity, replaceIndex }) => {
+            const list = (s.data.assets[key] = s.data.assets[key] || []);
+            if (replaceIndex !== null && list[replaceIndex]) list[replaceIndex] = clone(item);
+            else list.push(clone(item));
+            const prev = identity ? s.scanSession.findIndex((x) => x.key === key && x.identity === identity) : -1;
+            const scanned = { file, key, item: clone(item), identity };
+            if (prev >= 0) s.scanSession[prev] = scanned;
+            else s.scanSession.push(scanned);
+          });
+          s.meta.assets = { status: 'Completed', updated: nowIso() };
+          const replaced = rows.filter((r) => r.replaceIndex !== null).length;
+          pushAudit(
+            s,
+            'เจ้าของบัญชี',
+            'edit',
+            `บันทึกทรัพย์สินจากเอกสาร “${file}” (AI จำลอง · เจ้าของตรวจแล้ว)`,
+            [
+              rows.map((r) => ASSET_TYPES[r.key].n).join(', ') || 'ไม่มีรายการใหม่',
+              replaced ? `แทนที่รายการเดิม ${replaced}` : '',
+              skipped ? `ข้ามรายการซ้ำ ${skipped}` : '',
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          );
+        });
+        if (!rows.length) {
+          toast('ไม่มีรายการใหม่ · ข้ามรายการซ้ำทั้งหมดแล้ว');
+          return;
+        }
+        toast('บันทึกสำเร็จ (Saved)', 'ok');
+        notifyContacts('อัปเดตทรัพย์สินและภาระผูกพัน');
+      },
+      clearScanSession: () => set((s) => void (s.scanSession = [])),
       saveContact: (id, draft) => {
         const d = clone(draft);
         const t = nowIso();

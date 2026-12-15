@@ -30,14 +30,14 @@ interface OnboardingTopProps {
 export function OnboardingTop({ title, step, backHref }: OnboardingTopProps) {
   const nav = useAppNavigation();
   return (
-    <>
+    <header className="ob-head">
       <div className="top">
         <button className="wback" aria-label="ย้อนกลับ" onClick={() => nav.back(backHref)}>
-          <Icon name="left" />
+          <Icon name="back" size={24} />
         </button>
         <h2>{title}</h2>
       </div>
       {step ? <Stepper current={step} /> : null}
-    </>
+    </header>
   );
 }

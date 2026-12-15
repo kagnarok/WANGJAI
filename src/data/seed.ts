@@ -155,6 +155,7 @@ export function createSeed(): DemoDomainState {
     disclosure: Object.fromEntries(CATEGORIES.map((c) => [c.key, true])) as Record<CategoryKey, boolean>,
     hist: {},
     requests: [],
+    scanSession: [],
     notis: [
       {
         id: 'n0',

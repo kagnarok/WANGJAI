@@ -8,6 +8,7 @@ import type {
   Notification,
   OwnerData,
   RegistrationDraft,
+  ScannedAsset,
   Role,
   ViewMode,
 } from '@/types/domain';
@@ -34,6 +35,8 @@ export interface DemoDomainState {
   notis: Notification[];
   inbox: Record<string, InboxMessage[]>;
   audit: AuditEntry[];
+  /** Assets saved from scanned documents in the current demo session, for the portfolio summary. */
+  scanSession: ScannedAsset[];
 }
 
 export interface DemoUiState {

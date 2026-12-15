@@ -5,6 +5,7 @@
  */
 export const ART = {
   logo: { src: '/images/wangjai/mobile/logo-heart.png', width: 87, height: 70 }, // 01
+  logoClear: { src: '/images/wangjai/mobile/logo-heart-white.png', width: 87, height: 70 }, // 01, blue tile removed
   tree: { src: '/images/wangjai/mobile/tree-family.png', width: 221, height: 147 }, // 01
   idCard: { src: '/images/wangjai/mobile/id-card.png', width: 183, height: 113 }, // 02
   otp: { src: '/images/wangjai/mobile/otp-phone.png', width: 80, height: 83 }, // 04

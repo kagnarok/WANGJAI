@@ -23,6 +23,15 @@
   --blue: light-dark(#1d5fd1, #7fb0ff);
   --blueb: light-dark(#e6efff, #15254a);
   --grad: linear-gradient(135deg, #7a57f7 0%, #6b4ef0 45%, #4f8cf2 100%);
+  /* Onboarding (screens 01–07). The welcome sky stays light in both themes. */
+  --ob-sky: linear-gradient(180deg, #5b8af5 0%, #8a6ff0 24%, #c8b8f6 36%, #f6e8f8 44%, #efe9fc 78%, #f7f5fe 100%);
+  --ob-head: linear-gradient(180deg, #5b7ff2 0%, #7c72f0 55%, #a796f4 100%);
+  --ob-btn: linear-gradient(90deg, #8a6dff 0%, #6b4ef0 100%);
+  --ob-ink: #1d1a38;
+  --ob-mut: #6b6891;
+  --ob-line: #e5e0f8;
+  --ob-glass: #ffffffb3;
+  --ob-ring: light-dark(#fff, #191531);
 }
 :root[data-theme='light'] {
   color-scheme: light;

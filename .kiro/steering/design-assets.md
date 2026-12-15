@@ -26,7 +26,7 @@ The app-ready copies are in `public/images/wangjai/`. Reference them from the si
 
 ### Mobile design crops (in use)
 
-The app currently renders crops from `resources/design/wangjai_mobile_assets/` instead of the SVG illustrations above. Copies live in `public/images/wangjai/mobile/` and are registered in `src/config/design-assets.ts`. Render them with `Art`, `BrandLogo` or `Avatar` from `src/components/ui/Art.tsx`. `otp-phone`, `pin-lock`, `success-check` and `id-card` have their white background made transparent. `folder-lock` is the screen-14 crop without its caption.
+The app currently renders crops from `resources/design/wangjai_mobile_assets/` instead of the SVG illustrations above. Copies live in `public/images/wangjai/mobile/` and are registered in `src/config/design-assets.ts`. Render them with `Art`, `BrandLogo` or `Avatar` from `src/components/ui/Art.tsx`. `otp-phone`, `pin-lock`, `success-check` and `id-card` have their white background made transparent. `folder-lock` is the screen-14 crop without its caption. `logo-heart-white.png` (`ART.logoClear`) is the screen-01 heart with its blue tile removed; use it on the welcome sky. `logo-heart.png` keeps the tile for the `.logo` brand mark.
 
 ## Image rules
 

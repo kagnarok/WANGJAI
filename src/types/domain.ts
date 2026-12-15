@@ -1,11 +1,11 @@
-import type { Ctx } from './schema';
+import type { AssetKey, Ctx } from './schema';
 
 export type Role = 'owner' | 'contact' | 'admin';
 export type ViewMode = 'web' | 'mob';
 export type IdType = 'บัตรประชาชน' | 'Passport';
 export type NotificationChannel = 'Push Notification' | 'SMS';
 
-export type AuditKind = 'edit' | 'auth' | 'noti' | 'contact' | 'legacy' | 'access';
+export type AuditKind = 'edit' | 'auth' | 'noti' | 'contact' | 'legacy' | 'access' | 'ai';
 
 export interface AuditEntry {
   time: string;
@@ -91,6 +91,14 @@ export interface LegacyRequest {
   history: RequestHistoryEntry[];
 }
 
+/** An asset the owner confirmed from a scanned document (ai-features.md feature 1). */
+export interface ScannedAsset {
+  file: string;
+  key: AssetKey;
+  item: Ctx;
+  /** `assetIdentity` of the item, used so the same account is not counted twice. */
+  identity: string;
+}
 export interface RegistrationDraft {
   name: string;
   phone: string;

@@ -5,8 +5,10 @@ import { Screen } from '@/components/layout/Screen';
 import { Callout } from '@/components/ui/Callout';
 import { Icon } from '@/components/ui/Icon';
 import { ASSET_TYPES } from '@/data/assets';
+import { assetRows } from '@/lib/portfolio';
 import { useDemoStore } from '@/store/demo-store';
 import type { AssetKey } from '@/types/schema';
+import { PortfolioSummaryCard } from './components/PortfolioSummaryCard';
 
 export function AssetsScreen() {
   const nav = useAppNavigation();
@@ -17,6 +19,16 @@ export function AssetsScreen() {
       <Callout tone="warn" icon="lock" style={{ marginBottom: 12 }}>
         <b>ห้ามกรอก</b> PIN, Password, CVV, OTP หรือข้อมูลลับสำหรับเข้าสู่บัญชีการเงิน
       </Callout>
+      <button className="rowl" style={{ marginBottom: 12 }} onClick={() => nav.push('/owner/assets/scan')}>
+        <span className="ico">
+          <Icon name="chip" size={22} />
+        </span>
+        <span className="tx">
+          <b>ถ่ายปุ๊บ จัดพอร์ตปั๊บ</b>
+          <span>ถ่ายรูปเอกสาร ให้ AI กรอกข้อมูลและจัดหมวดให้ (จำลอง)</span>
+        </span>
+        <Icon name="right" size={18} />
+      </button>
       <div className="g2">
         {(Object.entries(ASSET_TYPES) as [AssetKey, (typeof ASSET_TYPES)[AssetKey]][]).map(([key, def]) => {
           const n = (assets[key] || []).length;
@@ -33,6 +45,9 @@ export function AssetsScreen() {
             </button>
           );
         })}
+      </div>
+      <div className="mt">
+        <PortfolioSummaryCard title="สรุปพอร์ตทั้งหมด" rows={assetRows(assets)} empty="ยังไม่มีทรัพย์สินที่บันทึก" />
       </div>
       <p className="xs mut mt">การบันทึกทรัพย์สินเป็นการแจ้งข้อมูลให้ผู้รับรู้ทราบเท่านั้น ไม่ใช่การโอนกรรมสิทธิ์หรือแทนพินัยกรรม</p>
     </Screen>

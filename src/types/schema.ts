@@ -46,6 +46,8 @@ export interface FieldDef {
   x?: string;
   /** Render a `note` field as a warning. */
   w?: boolean;
+  /** Highlights the field for review and shows this message (e.g. a low-confidence AI value). */
+  flag?: string;
   // list-only
   fields?: FieldDef[];
   one?: string;

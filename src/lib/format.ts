@@ -28,6 +28,9 @@ export const today = (): string => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+/** Baht amount with up to two decimals, e.g. `152,340.75`. */
+export const formatBaht = (n: number): string =>
+  n.toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 export const uid = (): string => Math.random().toString(36).slice(2, 9);
 
 export const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o)) as T;
