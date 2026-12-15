@@ -1,11 +1,11 @@
-'use client';
-import { WithSearchParam } from '@/components/layout/WithSearchParam';
-import { ContactFormScreen } from '@/features/owner/ContactFormScreen';
+import { Suspense } from 'react';
+import { EditContact } from './EditContact';
 
-// Without `?id=` this page must not turn into the "add contact" form, so pass an id that never exists.
-const MISSING = 'missing';
-
-/** `/owner/contacts/edit?id=<contactId>` */
+// `/owner/contacts/edit?id=<contactId>`: contact IDs are created at runtime, so the ID is a query parameter (works with static export).
 export default function EditContactPage() {
-  return <WithSearchParam name="id">{(id) => <ContactFormScreen contactId={id || MISSING} />}</WithSearchParam>;
+  return (
+    <Suspense fallback={null}>
+      <EditContact />
+    </Suspense>
+  );
 }

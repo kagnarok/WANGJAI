@@ -1,13 +1,11 @@
 import type { NextConfig } from 'next';
 
+// `npm run build:static` sets STATIC_EXPORT=1 and writes a static site to `out/` for Firebase Hosting.
+const staticExport = process.env.STATIC_EXPORT === '1';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // Static export to `out/` for Firebase Hosting (see DEPLOY.md). The app runs entirely in the browser.
-  // `/` → `/owner/welcome` is handled by src/app/page.tsx and by a redirect in firebase.json,
-  // because `redirects()` is not supported with `output: 'export'`.
-  output: 'export',
-  // The default image optimizer needs a server; files in public/ are already sized for the app.
-  images: { unoptimized: true },
+  ...(staticExport ? { output: 'export', images: { unoptimized: true } } : {}),
 };
 
 export default nextConfig;
