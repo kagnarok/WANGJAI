@@ -46,8 +46,8 @@ export function DisclosureScreen() {
   return (
     <Screen title="สิทธิ์การเข้าถึงของผู้รับรู้" subtitle="ข้อมูลที่อนุญาต และสินทรัพย์ที่ปลดล็อกหลังอนุมัติ" backHref={BACK}>
       <Callout tone="info" style={{ marginBottom: 12 }}>
-        ผู้รับรู้ที่จับคู่บัญชีแล้วเข้าถึงหมวดที่เปิดไว้ได้ทันที ยกเว้น<b>สินทรัพย์และข้อมูลทางการเงิน</b>{' '}
-        ที่ปลดล็อกเฉพาะรายการที่คุณอนุญาต หลังเจ้าหน้าที่อนุมัติคำขอพร้อมใบมรณะบัตร
+        ผู้รับรู้ที่จับคู่บัญชีแล้วเข้าถึงหมวดที่เปิดไว้ได้ทันที ยกเว้น<b>สินทรัพย์และข้อมูลทางการเงิน</b> ที่ปลดล็อกเฉพาะรายการที่คุณอนุญาต
+        หลังเจ้าหน้าที่อนุมัติคำขอพร้อมใบมรณะบัตร
       </Callout>
       <div className="g2">
         <div className="card" style={{ margin: 0 }}>
@@ -83,7 +83,11 @@ export function DisclosureScreen() {
           </div>
           {draft.categories.assets &&
             (Object.entries(ASSET_TYPES) as [AssetKey, (typeof ASSET_TYPES)[AssetKey]][]).map(([k, a]) => (
-              <div className="row" style={{ padding: '8px 0 8px 14px', borderBottom: '1px dashed var(--line)' }} key={k}>
+              <div
+                className="row"
+                style={{ padding: '8px 0 8px 14px', borderBottom: '1px dashed var(--line)' }}
+                key={k}
+              >
                 <span style={{ flex: 1 }} className="sm">
                   <Icon name={a.ic} size={15} /> {a.n}
                 </span>
@@ -92,9 +96,7 @@ export function DisclosureScreen() {
             ))}
         </div>
       </div>
-      <p className="wm">
-        Open Decision: แม้ตั้งค่า All Assets จะยกเว้นเป็นรายรายการได้หรือไม่ — เดโมให้เลือกเป็นรายหมวด
-      </p>
+      <p className="wm">Open Decision: แม้ตั้งค่า All Assets จะยกเว้นเป็นรายรายการได้หรือไม่ — เดโมให้เลือกเป็นรายหมวด</p>
       <div className="actbar">
         <button className="btn ol" onClick={() => nav.back(BACK)}>
           ยกเลิก

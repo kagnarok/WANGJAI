@@ -32,8 +32,8 @@ export function ContactsScreen() {
   return (
     <Screen title="ข้อมูลผู้รับรู้" subtitle="Trusted Contacts" backHref="/owner">
       <Callout tone="info" style={{ marginBottom: 12 }}>
-        ผู้รับรู้เชื่อมโยงกับบัญชีของคุณด้วย<b>เลขบัตรประชาชนหรือ Passport</b>{' '}
-        เมื่อเข้าสู่ระบบและจับคู่สำเร็จ จะเห็นข้อมูลส่วนตัว สุขภาพ ความประสงค์ และเอกสารที่คุณอนุญาต ส่วน
+        ผู้รับรู้เชื่อมโยงกับบัญชีของคุณด้วย<b>เลขบัตรประชาชนหรือ Passport</b> เมื่อเข้าสู่ระบบและจับคู่สำเร็จ จะเห็นข้อมูลส่วนตัว สุขภาพ ความประสงค์
+        และเอกสารที่คุณอนุญาต ส่วน
         <b>สินทรัพย์และข้อมูลทางการเงินล็อกไว้</b>จนกว่าจะส่งใบมรณะบัตรและเจ้าหน้าที่อนุมัติ
       </Callout>
       {contacts.length ? (
@@ -57,9 +57,7 @@ export function ContactsScreen() {
                 <Icon name="phone" size={16} /> {c.phone}
               </div>
               <div className="xs mut" style={{ marginTop: 4 }}>
-                {c.paired
-                  ? `เข้าสู่ระบบและจับคู่กับบัญชีแล้วเมื่อ ${formatDateTime(c.paired)}`
-                  : 'ยังไม่ได้เข้าสู่ระบบจากอุปกรณ์ของผู้รับรู้'}
+                {c.paired ? `เข้าสู่ระบบและจับคู่กับบัญชีแล้วเมื่อ ${formatDateTime(c.paired)}` : 'ยังไม่ได้เข้าสู่ระบบจากอุปกรณ์ของผู้รับรู้'}
               </div>
               <div className="fl mt">
                 {(c.ch || []).map((x) => (

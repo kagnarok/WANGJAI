@@ -44,9 +44,7 @@ export function FaceEnrollmentScreen() {
       </div>
       {mode === 'scan' && <p className="ctr sm">กำลังตรวจ Liveness — กะพริบตาช้า ๆ…</p>}
       {mode === 'fail' && (
-        <Callout tone="error">
-          ลงทะเบียนใบหน้าไม่สำเร็จ กรุณาอยู่ในที่มีแสงเพียงพอและมองกล้องตรง ๆ แล้วลองใหม่
-        </Callout>
+        <Callout tone="error">ลงทะเบียนใบหน้าไม่สำเร็จ กรุณาอยู่ในที่มีแสงเพียงพอและมองกล้องตรง ๆ แล้วลองใหม่</Callout>
       )}
       {mode === 'intro' && (
         <>
@@ -84,9 +82,7 @@ export function FaceEnrollmentScreen() {
           </button>
         </div>
       )}
-      <p className="xs mut ctr mt">
-        ระบบจริงควรเก็บเป็น Face Template ที่เข้ารหัส ไม่เก็บภาพใบหน้าดิบเกินจำเป็น
-      </p>
+      <p className="xs mut ctr mt">ระบบจริงควรเก็บเป็น Face Template ที่เข้ารหัส ไม่เก็บภาพใบหน้าดิบเกินจำเป็น</p>
     </>
   );
 }

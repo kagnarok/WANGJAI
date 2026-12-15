@@ -1,5 +1,5 @@
-import { redirect } from 'next/navigation';
+import { HomeScreen } from '@/features/home/HomeScreen';
 
 export default function HomePage() {
-  redirect('/owner');
+  return <HomeScreen />;
 }

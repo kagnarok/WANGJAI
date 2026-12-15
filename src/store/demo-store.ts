@@ -161,19 +161,19 @@ export const useDemoStore = create<DemoStore>()(
         if (key === 'docs') (d.items || []).forEach((it: Ctx) => (it.up = it.up || t));
         const missing = missingPaths(def.fields, d).length;
         const status =
-          key === 'docs' ? ((d.items || []).length && !missing ? 'Completed' : 'Draft') : missing ? 'Draft' : 'Completed';
+          key === 'docs'
+            ? (d.items || []).length && !missing
+              ? 'Completed'
+              : 'Draft'
+            : missing
+              ? 'Draft'
+              : 'Completed';
         set((s) => {
           const changed = changedLabels(def.fields, s.data[key], d);
           s.data[key] = d;
           s.meta[key] = { status, updated: t };
           (s.hist[key] = s.hist[key] || []).unshift({ time: t, ch: changed });
-          pushAudit(
-            s,
-            'เจ้าของบัญชี',
-            'edit',
-            `แก้ไข “${def.n}” → ${status}`,
-            'ฟิลด์ที่เปลี่ยน: ' + changed.join(', '),
-          );
+          pushAudit(s, 'เจ้าของบัญชี', 'edit', `แก้ไข “${def.n}” → ${status}`, 'ฟิลด์ที่เปลี่ยน: ' + changed.join(', '));
         });
         toast(status === 'Completed' ? 'บันทึกสำเร็จ (Saved)' : 'บันทึกเป็นร่างแล้ว (Draft)', 'ok');
         notifyContacts('อัปเดต' + def.n);
@@ -198,21 +198,19 @@ export const useDemoStore = create<DemoStore>()(
             const reset = normalizeId(existing.idNo) !== normalizeId(d.idNo) || existing.idType !== d.idType;
             Object.assign(existing, d);
             if (reset) existing.paired = null;
-            pushAudit(
-              s,
-              'เจ้าของบัญชี',
-              'contact',
-              `แก้ไขผู้รับรู้ ${d.name}${reset ? ' — เปลี่ยนเลขยืนยันตัวตน ต้องจับคู่ใหม่' : ''}`,
-            );
+            pushAudit(s, 'เจ้าของบัญชี', 'contact', `แก้ไขผู้รับรู้ ${d.name}${reset ? ' — เปลี่ยนเลขยืนยันตัวตน ต้องจับคู่ใหม่' : ''}`);
           } else {
-            s.contacts.push({ ...d, id: uid(), status: 'active', added: t, paired: null } as DemoDomainState['contacts'][number]);
+            s.contacts.push({
+              ...d,
+              id: uid(),
+              status: 'active',
+              added: t,
+              paired: null,
+            } as DemoDomainState['contacts'][number]);
             pushAudit(s, 'เจ้าของบัญชี', 'contact', `เพิ่มผู้รับรู้ ${d.name} (${d.idType} ${maskId(d.idType, d.idNo)})`);
           }
         });
-        toast(
-          id ? 'บันทึกการแก้ไขผู้รับรู้แล้ว' : `เพิ่มผู้รับรู้แล้ว · ผู้รับรู้เข้าสู่ระบบด้วยเลข ${d.idType} เพื่อจับคู่`,
-          'ok',
-        );
+        toast(id ? 'บันทึกการแก้ไขผู้รับรู้แล้ว' : `เพิ่มผู้รับรู้แล้ว · ผู้รับรู้เข้าสู่ระบบด้วยเลข ${d.idType} เพื่อจับคู่`, 'ok');
         notifyContacts(id ? 'อัปเดตผู้รับรู้' : 'เพิ่มผู้รับรู้');
       },
 
@@ -232,12 +230,7 @@ export const useDemoStore = create<DemoStore>()(
           const c = s.contacts.find((x) => x.id === id);
           if (!c) return;
           c.paired = nowIso();
-          pushAudit(
-            s,
-            c.name,
-            'access',
-            'จับคู่อุปกรณ์กับ Owner ID สำเร็จ — เข้าถึงข้อมูลที่อนุญาตได้ (สินทรัพย์/การเงินยังล็อก)',
-          );
+          pushAudit(s, c.name, 'access', 'จับคู่อุปกรณ์กับ Owner ID สำเร็จ — เข้าถึงข้อมูลที่อนุญาตได้ (สินทรัพย์/การเงินยังล็อก)');
         });
         toast('จับคู่บัญชีสำเร็จ', 'ok');
       },

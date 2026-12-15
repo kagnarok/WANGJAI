@@ -143,7 +143,13 @@ function Field({ field: f, ctx, api, prefix }: { field: FieldDef; ctx: Ctx; api:
           {label}
           <div className="opts">
             {(f.opts || []).map((o) => (
-              <ChoiceButton key={o} kind="radio" value={o} selected={value === o} onClick={() => api.toggleChoice(path, o)}>
+              <ChoiceButton
+                key={o}
+                kind="radio"
+                value={o}
+                selected={value === o}
+                onClick={() => api.toggleChoice(path, o)}
+              >
                 {o}
               </ChoiceButton>
             ))}
@@ -229,9 +235,7 @@ function Field({ field: f, ctx, api, prefix }: { field: FieldDef; ctx: Ctx; api:
           {label}
           <label className="file">
             <Icon name="upload" size={18} />
-            <span>
-              {value?.name ? <b>{value.name}</b> : <span className="mut">เลือกไฟล์ (จำลองการอัปโหลด)</span>}
-            </span>
+            <span>{value?.name ? <b>{value.name}</b> : <span className="mut">เลือกไฟล์ (จำลองการอัปโหลด)</span>}</span>
             <input
               type="file"
               onChange={(e) => {

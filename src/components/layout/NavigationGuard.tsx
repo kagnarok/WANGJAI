@@ -37,6 +37,11 @@ export function useUnsavedChangesGuard(dirty: boolean): void {
   }, [dirty, g]);
 }
 
+/** True when the current screen was opened from another screen (not via a menu or a direct URL). */
+export function useCanGoBack(): boolean {
+  return useGuard().depth.current > 0;
+}
+
 /** Navigation helpers that ask for confirmation when the current form has unsaved edits. */
 export function useAppNavigation() {
   const router = useRouter();
@@ -65,15 +70,17 @@ export function useAppNavigation() {
     };
     return {
       /** Open a screen on top of the current one. */
-      push: (href: string) => guarded(() => {
-        g.depth.current++;
-        router.push(href);
-      }),
+      push: (href: string) =>
+        guarded(() => {
+          g.depth.current++;
+          router.push(href);
+        }),
       /** Jump to a top-level screen (menu, tab) and reset the back history. */
-      root: (href: string) => guarded(() => {
-        g.depth.current = 0;
-        router.push(href);
-      }),
+      root: (href: string) =>
+        guarded(() => {
+          g.depth.current = 0;
+          router.push(href);
+        }),
       /** Go back, or to `fallback` when the screen was opened directly. */
       back: (fallback: string) => guarded(() => goBack(fallback)),
       /** Go back without the unsaved-changes prompt (after a successful save). */

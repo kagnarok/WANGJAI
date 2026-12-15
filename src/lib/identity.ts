@@ -1,6 +1,9 @@
 import type { IdType } from '@/types/domain';
 
-export const normalizeId = (v?: string): string => String(v || '').replace(/[\s-]/g, '').toUpperCase();
+export const normalizeId = (v?: string): string =>
+  String(v || '')
+    .replace(/[\s-]/g, '')
+    .toUpperCase();
 
 export const maskId = (type: IdType | string | undefined, v?: string): string => {
   const n = normalizeId(v);

@@ -11,7 +11,15 @@ import type { Contact } from '@/types/domain';
 
 const contactName = (contacts: Contact[], id: string) => contacts.find((c) => c.id === id)?.name || '—';
 
-function ValueText({ field: f, value: v, contacts }: { field: FieldDef; value: unknown; contacts: Contact[] }): ReactNode {
+function ValueText({
+  field: f,
+  value: v,
+  contacts,
+}: {
+  field: FieldDef;
+  value: unknown;
+  contacts: Contact[];
+}): ReactNode {
   if (!isFilled(v)) return <span className="mut">—</span>;
   if (v === UNDECIDED) return <span className="chip c-warn">{UNDECIDED}</span>;
   if (f.t === 'contacts') return (v as string[]).map((id) => contactName(contacts, id)).join(', ');
@@ -42,7 +50,12 @@ export function ReadOnlyFields({ fields, ctx }: ReadOnlyFieldsProps) {
     <>
       {fields.map((f, idx) => {
         if (!isVisible(f, c)) return null;
-        if (f.t === 'group') return <h4 className="vgrp" key={idx}>{f.l}</h4>;
+        if (f.t === 'group')
+          return (
+            <h4 className="vgrp" key={idx}>
+              {f.l}
+            </h4>
+          );
         if (f.t === 'note' || !f.k) return null;
         if (f.t === 'list') {
           const items: Ctx[] = c[f.k] || [];

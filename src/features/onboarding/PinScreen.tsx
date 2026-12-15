@@ -38,7 +38,13 @@ export function PinScreen() {
       </div>
       <DigitInput variant="pin" value={pin} onChange={setPinValue} autoFocus label="PIN" />
       <p className="ctr sm mt">ยืนยันรหัส PIN อีกครั้ง</p>
-      <DigitInput variant="pin" value={confirm} onChange={setConfirm} label="ยืนยัน PIN" onEnter={valid ? create : undefined} />
+      <DigitInput
+        variant="pin"
+        value={confirm}
+        onChange={setConfirm}
+        label="ยืนยัน PIN"
+        onEnter={valid ? create : undefined}
+      />
       <ul className="rules">
         {rules.map((r) => (
           <li key={r.label} className={r.ok ? 'ok' : ''}>

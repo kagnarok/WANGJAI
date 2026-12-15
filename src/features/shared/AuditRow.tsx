@@ -3,7 +3,15 @@ import { AUDIT_KINDS } from '@/config/status';
 import { formatDateTime } from '@/lib/format';
 import type { AuditEntry } from '@/types/domain';
 
-export function AuditRow({ entry, iconSize = 17, showDetail = true }: { entry: AuditEntry; iconSize?: number; showDetail?: boolean }) {
+export function AuditRow({
+  entry,
+  iconSize = 17,
+  showDetail = true,
+}: {
+  entry: AuditEntry;
+  iconSize?: number;
+  showDetail?: boolean;
+}) {
   return (
     <div className="log">
       <span className="ico" style={{ width: iconSize * 2, height: iconSize * 2 }}>

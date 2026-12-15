@@ -65,8 +65,7 @@ export function RegistrationProfileScreen() {
         {errors.terms && <small className="em">{errors.terms}</small>}
       </div>
       <Callout tone="info" small>
-        ข้อมูลสุขภาพและชีวมิติเป็นข้อมูลอ่อนไหว ใช้เพื่อยืนยันตัวตนและส่งต่อตามความประสงค์ของคุณเท่านั้น
-        ถอนความยินยอมหรือขอลบข้อมูลได้ตามกฎหมาย
+        ข้อมูลสุขภาพและชีวมิติเป็นข้อมูลอ่อนไหว ใช้เพื่อยืนยันตัวตนและส่งต่อตามความประสงค์ของคุณเท่านั้น ถอนความยินยอมหรือขอลบข้อมูลได้ตามกฎหมาย
       </Callout>
       <div className="stk mt">
         <button className="btn w" onClick={next}>

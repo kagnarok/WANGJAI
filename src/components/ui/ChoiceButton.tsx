@@ -12,7 +12,9 @@ interface ChoiceButtonProps {
 }
 
 export function ChoiceButton({ selected, kind, onClick, value, children }: ChoiceButtonProps) {
-  const cls = ['opt', kind === 'checkbox' && 'ck', value === UNDECIDED && 'und', selected && 'on'].filter(Boolean).join(' ');
+  const cls = ['opt', kind === 'checkbox' && 'ck', value === UNDECIDED && 'und', selected && 'on']
+    .filter(Boolean)
+    .join(' ');
   return (
     <button type="button" className={cls} role={kind} aria-checked={selected} onClick={onClick}>
       <span className="bul" />

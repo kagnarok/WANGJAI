@@ -4,14 +4,14 @@ import type { ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { useDemoStore } from '@/store/demo-store';
 import { failedDeliveryCount } from '@/store/selectors';
-import { useAppNavigation } from './NavigationGuard';
+import { useAppNavigation, useCanGoBack } from './NavigationGuard';
 import { usePathname } from 'next/navigation';
 import { roleOfPath } from '@/config/navigation';
 
 interface ScreenProps {
   title: string;
   subtitle?: string;
-  /** Where the back button goes when there is no in-app history. Omit on top-level screens. */
+  /** Fallback target of the back button. The button only shows when the screen was opened from another screen. */
   backHref?: string;
   children: ReactNode;
 }
@@ -22,7 +22,8 @@ export function Screen({ title, subtitle, backHref, children }: ScreenProps) {
   const role = roleOfPath(usePathname());
   const failed = useDemoStore(failedDeliveryCount);
   const bellHref = role === 'owner' ? '/owner/notifications' : role === 'contact' ? '/contact/inbox' : null;
-  const back = backHref ? () => nav.back(backHref) : null;
+  const canGoBack = useCanGoBack();
+  const back = backHref && canGoBack ? () => nav.back(backHref) : null;
 
   return (
     <>

@@ -154,9 +154,7 @@ export function FaceVerification({ reason, onPass }: FaceVerificationProps) {
           <Icon name="x" size={40} />
         </div>
         <h3>ยืนยันตัวตนไม่ผ่าน</h3>
-        <p className="sub">
-          ไม่สามารถยืนยันตัวตนได้ในครั้งนี้ กรุณาตรวจแสง ตำแหน่งใบหน้า และถอดสิ่งที่บดบังใบหน้า
-        </p>
+        <p className="sub">ไม่สามารถยืนยันตัวตนได้ในครั้งนี้ กรุณาตรวจแสง ตำแหน่งใบหน้า และถอดสิ่งที่บดบังใบหน้า</p>
         <Callout tone="error" icon="lock">
           <b>ยังไม่ได้บันทึกการเปลี่ยนแปลง</b> ข้อมูลที่แก้ไขยังอยู่ในหน้าจอ และจะบันทึกได้เมื่อยืนยันตัวตนสำเร็จ
         </Callout>
@@ -174,9 +172,7 @@ export function FaceVerification({ reason, onPass }: FaceVerificationProps) {
             ยกเลิก
           </button>
         </div>
-        <p className="wm">
-          Open Decision: กรณี FR ไม่ผ่าน จะให้ใช้ MFA ได้ทันที หรือต้อง Manual ก่อน — เดโมแสดงทั้งสองทาง
-        </p>
+        <p className="wm">Open Decision: กรณี FR ไม่ผ่าน จะให้ใช้ MFA ได้ทันที หรือต้อง Manual ก่อน — เดโมแสดงทั้งสองทาง</p>
       </>
     );
   }
@@ -189,7 +185,16 @@ export function FaceVerification({ reason, onPass }: FaceVerificationProps) {
         </div>
         <h3>ยืนยันด้วยรหัส OTP</h3>
         <p className="sub">ส่งรหัส 6 หลักไปที่ {maskPhone(phone)} (จำลอง)</p>
-        <DigitInput value={otp} onChange={(v) => { setOtp(v); setOtpError(''); }} error={!!otpError} autoFocus onEnter={confirmOtp} />
+        <DigitInput
+          value={otp}
+          onChange={(v) => {
+            setOtp(v);
+            setOtpError('');
+          }}
+          error={!!otpError}
+          autoFocus
+          onEnter={confirmOtp}
+        />
         <p className="ctr xs mut mt">
           รหัสจำลองสำหรับเดโม: <b>{DEMO_OTP}</b>
         </p>

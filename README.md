@@ -37,3 +37,11 @@
 รายละเอียด: `resources/requirements/CHANGES.md`
 
 > ข้อมูลทั้งหมดใน sample-data และ prototype เป็นข้อมูลสมมติ · DOPA, Face/Liveness, OTP, SMS/Push, การตรวจใบมรณะบัตร เป็นการจำลอง
+
+## รันโปรเจกต์ (Next.js)
+```bash
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # build + typecheck
+```
+โครงสร้างใน `src/`: `app/` (routes), `features/` (หน้าจอแยกตามบทบาท), `components/` (ui, forms, layout, overlays), `data/` (schema, seed), `store/` (zustand), `config/`, `lib/`, `types/`, `styles/`

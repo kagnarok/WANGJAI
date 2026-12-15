@@ -42,8 +42,7 @@ export function DashboardScreen() {
     <Screen title="หน้าหลัก" subtitle="WANGJAI วางใจ">
       {state.legacy && (
         <Callout tone="ok" icon="shield" style={{ marginBottom: 12 }}>
-          <b>ปลดล็อกสินทรัพย์แล้ว</b> คำขอพร้อมใบมรณะบัตรได้รับอนุมัติ
-          ผู้รับรู้ที่ยังมีสิทธิ์เห็นสินทรัพย์และข้อมูลทางการเงินที่คุณอนุญาต (สถานะจำลอง)
+          <b>ปลดล็อกสินทรัพย์แล้ว</b> คำขอพร้อมใบมรณะบัตรได้รับอนุมัติ ผู้รับรู้ที่ยังมีสิทธิ์เห็นสินทรัพย์และข้อมูลทางการเงินที่คุณอนุญาต (สถานะจำลอง)
         </Callout>
       )}
       <div className="card hello">
@@ -104,7 +103,12 @@ export function DashboardScreen() {
             <span className="xs mut">8 หมวด</span>
           </div>
           {CATEGORIES.map((c) => (
-            <button key={c.key} className="rowl" style={{ padding: '9px 10px' }} onClick={() => nav.push(categoryHref(c.key))}>
+            <button
+              key={c.key}
+              className="rowl"
+              style={{ padding: '9px 10px' }}
+              onClick={() => nav.push(categoryHref(c.key))}
+            >
               <span className="ico" style={{ width: 34, height: 34 }}>
                 <Icon name={c.icon} size={18} />
               </span>

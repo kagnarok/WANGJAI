@@ -30,7 +30,7 @@ export const today = (): string => {
 
 export const uid = (): string => Math.random().toString(36).slice(2, 9);
 
-export const clone = <T,>(o: T): T => JSON.parse(JSON.stringify(o)) as T;
+export const clone = <T>(o: T): T => JSON.parse(JSON.stringify(o)) as T;
 
 export const initials = (name?: string): string =>
   String(name || '?')

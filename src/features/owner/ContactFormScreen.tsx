@@ -41,7 +41,8 @@ export function ContactFormScreen({ contactId }: { contactId?: string }) {
 
   const duplicateIdError = (draft: Ctx): Record<string, string> => {
     const n = normalizeId(draft.idNo);
-    const taken = n && state.contacts.some((c) => c.id !== contactId && c.status === 'active' && normalizeId(c.idNo) === n);
+    const taken =
+      n && state.contacts.some((c) => c.id !== contactId && c.status === 'active' && normalizeId(c.idNo) === n);
     return taken ? { idNo: 'เลขนี้ถูกใช้กับผู้รับรู้คนอื่นแล้ว' } : {};
   };
 
@@ -59,8 +60,8 @@ export function ContactFormScreen({ contactId }: { contactId?: string }) {
         intro={
           <Callout tone="info" small style={{ marginBottom: 12 }}>
             ผู้รับรู้เข้าสู่ระบบจากอุปกรณ์ของตนเอง แล้วยืนยันด้วยเลขบัตรประชาชนหรือ Passport ที่ตรงกับที่คุณระบุ
-            เมื่อจับคู่สำเร็จจะเห็นข้อมูลที่คุณอนุญาตได้ทันที ยกเว้นสินทรัพย์และข้อมูลทางการเงินที่ล็อกไว้จนกว่าคำขอจะได้รับอนุมัติ
-            · การเป็นผู้รับรู้ไม่ได้ทำให้เป็นทายาท ผู้จัดการมรดก หรือเจ้าของทรัพย์สินโดยอัตโนมัติ
+            เมื่อจับคู่สำเร็จจะเห็นข้อมูลที่คุณอนุญาตได้ทันที ยกเว้นสินทรัพย์และข้อมูลทางการเงินที่ล็อกไว้จนกว่าคำขอจะได้รับอนุมัติ ·
+            การเป็นผู้รับรู้ไม่ได้ทำให้เป็นทายาท ผู้จัดการมรดก หรือเจ้าของทรัพย์สินโดยอัตโนมัติ
           </Callout>
         }
       />
