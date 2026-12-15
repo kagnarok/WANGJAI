@@ -10,14 +10,7 @@ import { ChoiceButton } from '@/components/ui/ChoiceButton';
 import { Chip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import { Spinner } from '@/components/ui/Spinner';
-import {
-  EXTRACT_MS,
-  EXTRACT_STEPS,
-  SAMPLE_FILES,
-  assetIdentity,
-  extractFromFile,
-  type ExtractionResult,
-} from '@/data/ai-extraction';
+import { assetIdentity, EXTRACT_MS, EXTRACT_STEPS, extractFromPhoto, SAMPLE_FILES, type ExtractionResult } from '@/data/ai-extraction';
 import { ASSET_TYPES } from '@/data/assets';
 import { formatErrors, missingPaths } from '@/lib/form-validation';
 import { useDemoStore } from '@/store/demo-store';
@@ -59,7 +52,7 @@ export function AssetScanScreen() {
     const ticker = setInterval(() => setStep((i) => Math.min(i + 1, EXTRACT_STEPS.length - 1)), EXTRACT_MS / 3);
     const done = setTimeout(() => {
       clearInterval(ticker);
-      const result = extractFromFile(processing);
+      const result = extractFromPhoto(processing);
       if (result) {
         const unsure = result.entries.reduce((n, e) => n + Object.keys(e.flags).length, 0);
         log(
@@ -97,8 +90,8 @@ export function AssetScanScreen() {
           <div className="stk">
             <Picker onPick={start} />
             <Callout tone="info" small>
-              เดโมนี้ไม่ได้ส่งรูปให้ AI จริง ระบบจับคู่ชื่อไฟล์กับชุดข้อมูลตัวอย่างใน resources/test-documents แล้วแสดงผลจำลอง
-              และไม่เก็บรูปต้นฉบับ
+              เดโม: ยังไม่ได้ส่งรูปให้ AI จริง ทุกรูปที่ถ่ายจะได้ข้อมูลจากเอกสารตัวอย่างเวียนไปทีละใบ (กรมธรรม์ สมุดบัญชี
+              สัญญาเช่าซื้อ โฉนด พอร์ตลงทุน) และไม่เก็บรูปต้นฉบับ
             </Callout>
           </div>
           <div className="stk">

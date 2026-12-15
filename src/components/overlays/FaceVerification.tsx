@@ -1,6 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { FaceScan } from './FaceScan';
+import { faceErrorText } from '@/lib/face/errors';
+import { faPrefetch } from '@/lib/face/loaders';
+import { matchFace } from '@/lib/face/match';
 import { Callout } from '@/components/ui/Callout';
 import { DigitInput } from '@/components/ui/DigitInput';
 import { FaceIllustration } from '@/components/ui/Illustrations';
@@ -14,14 +18,6 @@ import { useOverlay } from './OverlayProvider';
 
 type Mode = 'intro' | 'scan' | 'fail' | 'mfa' | 'manual';
 
-const SCAN_STEPS = [
-  'มองตรงที่กล้อง…',
-  'กะพริบตา (ตรวจ Liveness)…',
-  'หันศีรษะไปทางซ้ายเล็กน้อย…',
-  'กำลังเปรียบเทียบกับใบหน้าที่ลงทะเบียน…',
-];
-const SCAN_STEP_MS = 650;
-const SCAN_TOTAL_MS = 2700;
 const MAX_FACE_ATTEMPTS = 3;
 
 interface FaceVerificationProps {
@@ -31,16 +27,18 @@ interface FaceVerificationProps {
   onPass: () => void;
 }
 
-/** Simulated Face Recognition + Liveness, with MFA and manual-review fallbacks (FR-SEC-01..07). */
+/** Face Recognition + Liveness, with MFA and manual-review fallbacks (FR-SEC-01..07). */
 export function FaceVerification({ reason, onPass }: FaceVerificationProps) {
   const { closeSheet } = useOverlay();
   const log = useDemoStore((s) => s.log);
+  const faceTpl = useDemoStore((s) => s.faceTpl);
+  const setFaceTemplate = useDemoStore((s) => s.setFaceTemplate);
   const phone = useDemoStore((s) => s.data.personal.phone as string);
 
   const [mode, setMode] = useState<Mode>('intro');
-  const [simulate, setSimulate] = useState<'pass' | 'fail'>('pass');
   const [fails, setFails] = useState(0);
-  const [stepIndex, setStepIndex] = useState(0);
+  const [failReason, setFailReason] = useState('');
+  const [camError, setCamError] = useState('');
   const [otp, setOtp] = useState('');
   const [otpError, setOtpError] = useState('');
   const [ref, setRef] = useState('');
@@ -55,28 +53,40 @@ export function FaceVerification({ reason, onPass }: FaceVerificationProps) {
     toast('ยังไม่ได้บันทึกการเปลี่ยนแปลง');
   };
 
-  // Scan animation and result.
   useEffect(() => {
-    if (mode !== 'scan') return;
-    setStepIndex(0);
-    const ticker = setInterval(() => setStepIndex((i) => Math.min(i + 1, SCAN_STEPS.length - 1)), SCAN_STEP_MS);
-    const done = setTimeout(() => {
-      clearInterval(ticker);
-      if (simulate === 'pass') {
-        log('เจ้าของบัญชี', 'auth', 'ยืนยันตัวตน: Face Recognition + Liveness — ผ่าน', reason);
-        pass();
-      } else {
-        setFails((n) => n + 1);
-        log('เจ้าของบัญชี', 'auth', 'ยืนยันตัวตน: Face Recognition — ไม่ผ่าน (ไม่บันทึกข้อมูล)', reason);
-        setMode('fail');
-      }
-    }, SCAN_TOTAL_MS);
-    return () => {
-      clearInterval(ticker);
-      clearTimeout(done);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
+    faPrefetch();
+  }, []);
+
+  const first = !faceTpl;
+  const onScanSuccess = (descs: number[][]) => {
+    if (!faceTpl) {
+      setFaceTemplate(descs.slice(0, 4));
+      log('เจ้าของบัญชี', 'auth', 'ยืนยันตัวตน: Face Recognition + Liveness — ผ่าน (ตั้งเป็นใบหน้าอ้างอิง)', reason);
+      pass();
+      return;
+    }
+    const r = matchFace(descs, faceTpl);
+    if (r.pass) {
+      log('เจ้าของบัญชี', 'auth', `ยืนยันตัวตน: Face Recognition + Liveness — ผ่าน (ระยะห่างใบหน้า ${r.max.toFixed(2)})`, reason);
+      pass();
+      return;
+    }
+    setFails((n) => n + 1);
+    setFailReason(r.error ?? 'ใบหน้าไม่ตรง');
+    log(
+      'เจ้าของบัญชี',
+      'auth',
+      `ยืนยันตัวตน: Face Recognition — ไม่ผ่าน (${r.error}, ระยะห่าง ${r.min.toFixed(2)}–${r.max.toFixed(2)}) ไม่บันทึกข้อมูล`,
+      reason,
+    );
+    setMode('fail');
+  };
+  // Camera or model problems are not counted as a failed attempt.
+  const onScanFail = (code: string) => {
+    setCamError(faceErrorText(code));
+    log('เจ้าของบัญชี', 'auth', `ยืนยันตัวตนด้วยใบหน้า — ไม่สำเร็จ (${code || 'error'})`);
+    setMode('intro');
+  };
 
   // Escape cancels, except while a scan is running.
   useEffect(() => {
@@ -112,40 +122,42 @@ export function FaceVerification({ reason, onPass }: FaceVerificationProps) {
           <br />
           {reason}
         </p>
-        <div className={`facebox ${mode === 'scan' ? 'scan' : ''}`}>
-          <FaceIllustration />
-          <div className="ln" />
-        </div>
-        <p className="ctr sm" aria-live="polite">
-          {mode === 'scan' ? SCAN_STEPS[stepIndex] : 'จัดใบหน้าให้อยู่ในกรอบ อยู่ในที่มีแสงเพียงพอ'}
-        </p>
-        {mode === 'intro' && (
+        {first && (
+          <Callout tone="info">
+            บัญชีนี้ยังไม่มีใบหน้าที่ลงทะเบียน ระบบจะใช้ใบหน้าที่สแกนครั้งนี้เป็นใบหน้าอ้างอิง
+          </Callout>
+        )}
+        {mode === 'scan' ? (
+          <FaceScan mode="verify" first={first} onSuccess={onScanSuccess} onFail={onScanFail} />
+        ) : (
           <>
-            <div className="ctr">
-              <span className="xs mut">ผลจำลองสำหรับเดโม</span>
-              <div className="filt" style={{ justifyContent: 'center', marginTop: 6 }}>
-                <button className={simulate === 'pass' ? 'on' : ''} onClick={() => setSimulate('pass')}>
-                  ผ่าน
-                </button>
-                <button className={simulate === 'fail' ? 'on' : ''} onClick={() => setSimulate('fail')}>
-                  ไม่ผ่าน
-                </button>
-              </div>
+            <div className="facebox">
+              <FaceIllustration />
+              <div className="ln" />
             </div>
-            <div className="btns">
-              <button className="btn w" onClick={() => setMode('scan')}>
-                <Icon name="face" size={20} /> เริ่มสแกนใบหน้า
-              </button>
-              <button className="btn ol w" onClick={cancel}>
-                ยกเลิก (ยังไม่บันทึก)
-              </button>
-            </div>
+            <p className="ctr sm">จัดใบหน้าให้อยู่ในกรอบ อยู่ในที่มีแสงเพียงพอ</p>
+            {camError && <Callout tone="error">{camError}</Callout>}
           </>
         )}
+        <div className="btns">
+          {mode === 'intro' && (
+            <button
+              className="btn w"
+              onClick={() => {
+                setCamError('');
+                setMode('scan');
+              }}
+            >
+              <Icon name="face" size={20} /> {camError ? 'ลองอีกครั้ง' : 'เริ่มสแกนใบหน้า'}
+            </button>
+          )}
+          <button className={mode === 'scan' ? 'btn ghost w' : 'btn ol w'} onClick={cancel}>
+            ยกเลิก (ยังไม่บันทึก)
+          </button>
+        </div>
       </>
     );
   }
-
   if (mode === 'fail') {
     const left = MAX_FACE_ATTEMPTS - fails;
     return (
@@ -155,6 +167,11 @@ export function FaceVerification({ reason, onPass }: FaceVerificationProps) {
         </div>
         <h3>ยืนยันตัวตนไม่ผ่าน</h3>
         <p className="sub">ไม่สามารถยืนยันตัวตนได้ในครั้งนี้ กรุณาตรวจแสง ตำแหน่งใบหน้า และถอดสิ่งที่บดบังใบหน้า</p>
+        {failReason && (
+          <p className="ctr">
+            <span className="chip c-bad">{failReason}</span>
+          </p>
+        )}
         <Callout tone="error" icon="lock">
           <b>ยังไม่ได้บันทึกการเปลี่ยนแปลง</b> ข้อมูลที่แก้ไขยังอยู่ในหน้าจอ และจะบันทึกได้เมื่อยืนยันตัวตนสำเร็จ
         </Callout>

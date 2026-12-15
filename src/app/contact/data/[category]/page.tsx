@@ -3,6 +3,10 @@ import { CATEGORIES } from '@/data/categories';
 import { ContactCategoryScreen } from '@/features/contact/ContactCategoryScreen';
 import type { CategoryKey } from '@/types/schema';
 
+export function generateStaticParams() {
+  return CATEGORIES.map((c) => ({ category: c.key }));
+}
+
 export default async function ContactCategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   if (!CATEGORIES.some((c) => c.key === category)) notFound();

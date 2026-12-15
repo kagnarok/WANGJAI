@@ -319,7 +319,9 @@
   border-radius: 50%;
   background: var(--card);
   color: var(--p);
-  box-shadow: 0 0 0 4px var(--ob-ring), 0 4px 12px #4b30b01f;
+  box-shadow:
+    0 0 0 4px var(--ob-ring),
+    0 4px 12px #4b30b01f;
 }
 .wback-sp {
   width: 44px;
@@ -539,4 +541,11 @@
 }
 .rules li.ok {
   color: var(--ok);
+}
+.idshot {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
 }

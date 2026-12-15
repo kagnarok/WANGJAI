@@ -1,5 +1,17 @@
 {
   "projects": {
     "default": "wangjai-prototype"
+  },
+  "targets": {
+    "wangjai-prototype": {
+      "hosting": {
+        "prototype": [
+          "wangjai-prototype"
+        ],
+        "app": [
+          "wangjai-app"
+        ]
+      }
+    }
   }
 }

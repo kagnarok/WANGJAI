@@ -103,6 +103,12 @@ export interface RegistrationDraft {
   name: string;
   phone: string;
   email: string;
+  /** Thai national ID, formatted x-xxxx-xxxxx-xx-x (filled from the card scan or typed). */
+  idno: string;
+  /** Birth date as YYYY-MM-DD (Gregorian). */
+  dob: string;
+  /** JPEG data URL of the scanned card, kept in memory only. */
+  idImg: string;
   terms: boolean;
   pdpa: boolean;
 }

@@ -151,6 +151,22 @@ export function extractFromFile(name: string): ExtractionResult | null {
   return { file: name, entries, warnings };
 }
 
+/** Order in which sample documents stand in for photos that are not sample files. */
+const PHOTO_ROTATION = SAMPLE_FILES.filter((f) => !FILES[f].sameAs);
+let photoTurn = 0;
+
+/**
+ * Mock extraction for any photo or file. A sample file name gives its own result; anything else
+ * (a real photo from the camera) gets the next sample document in turn, shown as if read from that photo.
+ */
+export function extractFromPhoto(name: string): ExtractionResult {
+  const own = extractFromFile(name);
+  if (own) return own;
+  const sample = PHOTO_ROTATION[photoTurn++ % PHOTO_ROTATION.length];
+  const result = extractFromFile(sample) as ExtractionResult;
+  return { ...result, file: name };
+}
+
 /** Normalised identity of an asset, used to detect the same account/policy/vehicle twice. */
 export function assetIdentity(key: AssetKey, item: Ctx): string {
   const norm = (v: unknown) =>

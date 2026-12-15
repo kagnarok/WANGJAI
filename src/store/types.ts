@@ -25,6 +25,8 @@ export interface DemoDomainState {
   /** True once an admin has approved a Legacy request. */
   legacy: boolean;
   reg: RegistrationDraft;
+  /** Enrolled face: 128-d descriptors from the liveness scan. Null until enrolled (memory only, never uploaded). */
+  faceTpl: number[][] | null;
   contacts: Contact[];
   discAsset: Record<AssetKey, boolean>;
   data: OwnerData;

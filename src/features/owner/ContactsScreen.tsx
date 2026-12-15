@@ -71,7 +71,7 @@ export function ContactsScreen() {
               <div className="xs mut mt">เพิ่มเมื่อ {formatDateTime(c.added)}</div>
               {c.status === 'active' && (
                 <div className="fl mt">
-                  <button className="btn ghost sm" onClick={() => nav.push(`/owner/contacts/${c.id}`)}>
+                  <button className="btn ghost sm" onClick={() => nav.push(`/owner/contacts/edit?id=${encodeURIComponent(c.id)}`)}>
                     <Icon name="edit" size={16} /> แก้ไข
                   </button>
                   <button

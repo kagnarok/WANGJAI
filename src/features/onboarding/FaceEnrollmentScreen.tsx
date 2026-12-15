@@ -1,36 +1,39 @@
 'use client';
-
 import { useEffect, useState } from 'react';
+import { FaceScan } from '@/components/overlays/FaceScan';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
 import { Callout } from '@/components/ui/Callout';
 import { FaceIllustration } from '@/components/ui/Illustrations';
 import { Icon } from '@/components/ui/Icon';
+import { faceErrorText } from '@/lib/face/errors';
+import { faPrefetch } from '@/lib/face/loaders';
 import { useDemoStore } from '@/store/demo-store';
 import { OnboardingTop } from './components/OnboardingTop';
 
-const ENROLL_MS = 2400;
+const TEMPLATE_SIZE = 4;
 
 export function FaceEnrollmentScreen() {
   const nav = useAppNavigation();
   const log = useDemoStore((s) => s.log);
+  const setFaceTemplate = useDemoStore((s) => s.setFaceTemplate);
   const [mode, setMode] = useState<'intro' | 'scan' | 'fail'>('intro');
-  const [simulate, setSimulate] = useState<'pass' | 'fail'>('pass');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (mode !== 'scan') return;
-    const t = setTimeout(() => {
-      if (simulate === 'fail') {
-        log('เจ้าของบัญชี', 'auth', 'ลงทะเบียนใบหน้า — ไม่สำเร็จ');
-        setMode('fail');
-      } else {
-        log('เจ้าของบัญชี', 'auth', 'ลงทะเบียนใบหน้า (Face Enrollment) + Liveness — สำเร็จ');
-        setMode('intro');
-        nav.push('/owner/register/done');
-      }
-    }, ENROLL_MS);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, simulate, log]);
+    faPrefetch();
+  }, []);
+
+  const onSuccess = (descs: number[][]) => {
+    setFaceTemplate(descs.slice(0, TEMPLATE_SIZE));
+    log('เจ้าของบัญชี', 'auth', 'ลงทะเบียนใบหน้า (Face Enrollment) + Liveness (กะพริบตา หันซ้าย หันขวา) — สำเร็จ');
+    setMode('intro');
+    nav.push('/owner/register/done');
+  };
+  const onFail = (code: string) => {
+    log('เจ้าของบัญชี', 'auth', `ลงทะเบียนใบหน้า — ไม่สำเร็จ (${code || 'error'})`);
+    setError(faceErrorText(code));
+    setMode('fail');
+  };
 
   return (
     <>
@@ -38,15 +41,16 @@ export function FaceEnrollmentScreen() {
       <p className="ctr mut sm" style={{ marginTop: 0 }}>
         Face Enrollment — ใช้ยืนยันตัวตนทุกครั้งที่บันทึกข้อมูล
       </p>
-      <div className={`facebox ${mode === 'scan' ? 'scan' : mode === 'fail' ? 'no' : ''}`.trim()}>
-        <FaceIllustration />
-        <div className="ln" />
-      </div>
-      {mode === 'scan' && <p className="ctr sm">กำลังตรวจ Liveness — กะพริบตาช้า ๆ…</p>}
-      {mode === 'fail' && (
-        <Callout tone="error">ลงทะเบียนใบหน้าไม่สำเร็จ กรุณาอยู่ในที่มีแสงเพียงพอและมองกล้องตรง ๆ แล้วลองใหม่</Callout>
+      {mode === 'scan' ? (
+        <FaceScan mode="enroll" onSuccess={onSuccess} onFail={onFail} />
+      ) : (
+        <div className={`facebox ${mode === 'fail' ? 'no' : ''}`.trim()}>
+          <FaceIllustration />
+          <div className="ln" />
+        </div>
       )}
-      {mode === 'intro' && (
+      {mode === 'fail' && <Callout tone="error">{error}</Callout>}
+      {mode !== 'scan' && (
         <>
           <div className="tips">
             <div>
@@ -62,23 +66,22 @@ export function FaceEnrollmentScreen() {
               อยู่ในที่มีแสงเพียงพอ
             </div>
           </div>
-          <div className="ctr">
-            <span className="xs mut">ผลจำลอง</span>
-            <div className="filt" style={{ justifyContent: 'center', marginTop: 6 }}>
-              <button className={simulate === 'pass' ? 'on' : ''} onClick={() => setSimulate('pass')}>
-                ผ่าน
-              </button>
-              <button className={simulate === 'fail' ? 'on' : ''} onClick={() => setSimulate('fail')}>
-                ไม่ผ่าน
-              </button>
-            </div>
+          <ol className="sm mut">
+            <li>กะพริบตา 1 ครั้ง</li>
+            <li>หันหน้าไปทางซ้าย</li>
+            <li>หันหน้าไปทางขวา</li>
+          </ol>
+          <div className="stk mt">
+            <button className="btn w" onClick={() => setMode('scan')}>
+              <Icon name="face" size={20} /> {mode === 'fail' ? 'ลองอีกครั้ง' : 'สแกนใบหน้า'}
+            </button>
           </div>
         </>
       )}
-      {mode !== 'scan' && (
+      {mode === 'scan' && (
         <div className="stk mt">
-          <button className="btn w" onClick={() => setMode('scan')}>
-            <Icon name="face" size={20} /> {mode === 'fail' ? 'ลองอีกครั้ง' : 'สแกนใบหน้า'}
+          <button className="btn ghost w" onClick={() => setMode('intro')}>
+            ยกเลิก
           </button>
         </div>
       )}

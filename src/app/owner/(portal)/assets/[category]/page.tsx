@@ -3,6 +3,10 @@ import { ASSET_TYPES } from '@/data/assets';
 import { AssetCategoryScreen } from '@/features/owner/AssetCategoryScreen';
 import type { AssetKey } from '@/types/schema';
 
+export function generateStaticParams() {
+  return Object.keys(ASSET_TYPES).map((category) => ({ category }));
+}
+
 export default async function AssetCategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category } = await params;
   if (!(category in ASSET_TYPES)) notFound();
