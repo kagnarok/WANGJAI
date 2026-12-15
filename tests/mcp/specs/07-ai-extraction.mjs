@@ -83,17 +83,16 @@ export const tests = [
   },
   {
     id: 'AI-05',
-    req: 'AI-1 (อ่านไม่ได้ → กรอกเอง)',
-    title: 'ไฟล์ที่ไม่รู้จัก: แจ้งว่าอ่านไม่ได้และให้กรอกเอง',
+    req: 'AI-1 (รูปที่ไม่ใช่ไฟล์ตัวอย่าง)',
+    title: 'รูปที่ไม่รู้จัก: ได้ผลจำลองจากเอกสารตัวอย่างเวียนไปทีละใบ และบันทึก Audit',
     run: async (page, h) => {
       await h.sim('signIn');
       await h.go('/owner/assets/scan');
       await page.locator('input[type=file]').nth(1).setInputFiles(h.file('resources/design/vector-screens/assets/images/avatar-owner.png'));
-      await h.see('อ่านเอกสารไม่ได้ กรุณากรอกเอง', 5000);
-      await h.see('กรอกเองตามหมวด');
-      const a = (await h.audit('ai', 1))[0] || {};
-      const text = `${a.act} · ${a.det}`;
-      h.ok(text.includes('avatar-owner.png') && text.includes('อ่านไม่ได้'), `audit should record the unreadable file, got "${text}"`);
+      await h.see('ผลจำลอง (Demo)', 5000);
+      await h.notSee('อ่านเอกสารไม่ได้ กรุณากรอกเอง');
+      const entry = (await h.audit('ai', 1))[0] || {};
+      h.ok((entry.det || '').startsWith('avatar-owner.png:'), `audit should name the photo: ${entry.det}`);
     },
   },
 ];
