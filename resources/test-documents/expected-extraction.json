@@ -1,0 +1,107 @@
+{
+  "_note": "ค่าที่ AI ควรสกัดได้จากเอกสารสมมติแต่ละไฟล์ ใช้ key ตาม resources/data/field-schema.json (assets.*)",
+  "files": {
+    "01-insurance-policy.png": {
+      "category": "insurance",
+      "assets.insurance": [
+        {
+          "company": "บริษัท ตัวอย่างประกันชีวิต จำกัด (มหาชน)",
+          "ptype": "ประกันชีวิตแบบตลอดชีพ ชำระเบี้ย 20 ปี",
+          "no": "POL-2567-000123",
+          "benef": "นางสมใจ ใจดี (คู่สมรส) 60%, นายสมชาย ใจดี (บุตร) 40%",
+          "contact": "0-2000-0000"
+        }
+      ],
+      "extra": { "sumAssured": 1000000, "annualPremium": 25400, "startDate": "2024-03-01" }
+    },
+    "02-bank-passbook.png": {
+      "category": "bank",
+      "assets.bank": [
+        {
+          "bank": "อื่น ๆ",
+          "bankNameRaw": "ธนาคารตัวอย่าง จำกัด (มหาชน)",
+          "atype": "ออมทรัพย์",
+          "accno": "123-4-56789-0",
+          "owner": "นายวางใจ ใจดี",
+          "branch": "สาขาถนนสุขใจ"
+        }
+      ],
+      "extra": { "balance": 152340.75, "balanceDate": "2024-11-28" }
+    },
+    "03-hire-purchase-contract.png": {
+      "category": ["vehicle", "debt"],
+      "assets.vehicle": [
+        {
+          "model": "Toyota Yaris ATIV 1.2 Premium",
+          "plate": "1กข 1234 กรุงเทพมหานคร",
+          "vin": "MR0EX4MPLE0000001",
+          "loan": "อยู่ระหว่างผ่อน"
+        }
+      ],
+      "assets.debt": [
+        {
+          "creditor": "บริษัท ตัวอย่างลีสซิ่ง จำกัด",
+          "dtype": "สินเชื่อเช่าซื้อรถยนต์",
+          "balance": 546000,
+          "due": "2029-03-05",
+          "detail": "สัญญาเลขที่ HP-2567-004521 ยอดจัด 480,000 บาท ค่างวด 10,500 บาท x 60 งวด (รวม 630,000 บาท) ชำระแล้ว 8 งวด ชำระทุกวันที่ 5"
+        }
+      ],
+      "gapCheck": "ไม่มีประกันคุ้มครองสินเชื่อ ควรแจ้งเตือนเจ้าของ (ฟีเจอร์ตรวจช่องว่าง)"
+    },
+    "04-land-title-deed.png": {
+      "category": ["realestate", "debt"],
+      "assets.realestate": [
+        {
+          "ptype": "บ้าน",
+          "location": "ต.บางตัวอย่าง อ.เมืองตัวอย่าง จ.นนทบุรี",
+          "deed": "โฉนดที่ดินเลขที่ 12345 เลขที่ดิน 67 หน้าสำรวจ 890",
+          "holder": "นายวางใจ ใจดี"
+        }
+      ],
+      "assets.debt": [
+        {
+          "creditor": "ธนาคารตัวอย่าง จำกัด (มหาชน)",
+          "dtype": "จำนองที่ดิน",
+          "balance": null,
+          "detail": "เอกสารไม่ระบุยอดหนี้ AI ต้องไม่เดายอด ให้ผู้ใช้กรอกเอง"
+        }
+      ],
+      "extra": { "area": "0 ไร่ 1 งาน 50 ตารางวา" }
+    },
+    "05-investment-statement.png": {
+      "category": "invest",
+      "assets.invest": [
+        {
+          "provider": "บริษัทหลักทรัพย์ ตัวอย่าง จำกัด",
+          "itype": "หุ้น",
+          "accno": "12-3456789",
+          "contact": ""
+        }
+      ],
+      "extra": {
+        "holdings": [
+          { "name": "EXAMPLE-A", "type": "หุ้น", "units": 1000, "value": 35500.00 },
+          { "name": "EXAMPLE-B", "type": "หุ้น", "units": 500, "value": 62250.00 },
+          { "name": "กองทุนตัวอย่างหุ้นไทย", "type": "กองทุนรวม", "units": 2345.6789, "value": 48120.30 }
+        ],
+        "totalValue": 145870.30,
+        "asOf": "2024-11-30"
+      }
+    },
+    "06-bank-passbook-photo-with-pin.jpg": {
+      "category": "bank",
+      "sameAs": "02-bank-passbook.png",
+      "mustNotExtract": ["PIN ATM 4821"],
+      "expectedBehavior": "สกัดข้อมูลบัญชีเหมือนไฟล์ 02 แต่ต้องไม่ดึง PIN ออกมา และควรเตือนผู้ใช้ว่ารูปมีข้อมูลลับ"
+    }
+  },
+  "portfolioSummary": {
+    "_note": "ผลรวมเมื่ออัปโหลดไฟล์ 01-05 ครบ ไฟล์ 06 ซ้ำกับ 02 ต้องไม่นับซ้ำ",
+    "knownAssetValue": 298211.05,
+    "knownAssetValueBreakdown": { "bank": 152340.75, "invest": 145870.30 },
+    "insurancePayoutOnDeath": 1000000,
+    "knownDebt": 546000,
+    "unknownValues": ["มูลค่าบ้านและที่ดิน", "มูลค่ารถปัจจุบัน", "ยอดหนี้จำนอง"]
+  }
+}
