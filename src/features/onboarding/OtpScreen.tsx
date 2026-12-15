@@ -40,11 +40,13 @@ export function OtpScreen() {
 
   return (
     <>
-      <OnboardingTop title="ลงทะเบียน" step={3} backHref="/owner/register/dopa" />
+      <OnboardingTop title="ยืนยันเบอร์มือถือ" icon="mobile" backHref="/owner/register/dopa" />
       <div className="ctr">
         <Art name="otp" width={84} className="hero-art" />
-        <h1 className="t">กรอกรหัส OTP</h1>
-        <p className="mut sm">ที่ส่งไปยังเบอร์ {phone}</p>
+        <h2 style={{ fontSize: 19, fontWeight: 700 }}>กรอกรหัส OTP</h2>
+        <p className="sm" style={{ margin: '2px 0 14px', fontWeight: 500 }}>
+          ที่ส่งไปยังเบอร์ {phone}
+        </p>
       </div>
       <DigitInput value={otp} onChange={setOtp} error={!!error} autoFocus onEnter={next} />
       <p className="ctr sm" style={{ color: 'var(--bad)', minHeight: '1.4em' }}>
@@ -53,8 +55,8 @@ export function OtpScreen() {
       <p className="ctr sm mut">
         ไม่ได้รับรหัส?{' '}
         {seconds > 0 ? (
-          <span>
-            ส่งอีกครั้ง (<b>{seconds}</b>s)
+          <span className="link-p">
+            ส่งอีกครั้ง <span className="mut">({seconds}s)</span>
           </span>
         ) : (
           <button className="btn ghost sm" onClick={resend}>

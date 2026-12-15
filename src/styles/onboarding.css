@@ -302,6 +302,64 @@
   font-weight: 700;
   margin-bottom: 6px;
 }
+/* Hero icon badge on the sheet edge (screens 03–06), no title in the header */
+.ob-head.has-badge {
+  padding-bottom: 0;
+  margin-bottom: 0;
+  min-height: 132px;
+}
+.ob-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: 6px auto 0;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--p);
+  box-shadow: 0 0 0 4px var(--ob-ring), 0 4px 12px #4b30b01f;
+}
+.wback-sp {
+  width: 44px;
+  height: 44px;
+  flex: none;
+}
+.ob h1.t.ob-title {
+  font-size: 22px;
+  margin: 14px 0 4px;
+}
+/* Sheet children stretch to full width, but illustrations keep their own size */
+.ob-in:has(.ob-head) > .hero-art {
+  width: auto;
+}
+.ok-badge {
+  width: 76px;
+  height: 76px;
+  margin: 14px auto 10px;
+  border-radius: 50%;
+  background: var(--okb);
+  display: grid;
+  place-items: center;
+}
+.ok-badge .hero-art {
+  margin: 0;
+}
+.done {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+.done p {
+  max-width: 280px;
+  margin: 6px auto 0;
+}
+.done > .stk {
+  margin-top: auto;
+  padding-top: 14px;
+}
 .steps {
   position: relative;
   z-index: 1;

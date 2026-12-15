@@ -34,7 +34,7 @@ export function FaceEnrollmentScreen() {
 
   return (
     <>
-      <OnboardingTop title="ลงทะเบียนใบหน้า" backHref="/owner/register/pin" />
+      <OnboardingTop title="ลงทะเบียนใบหน้า" icon="lock" backHref="/owner/register/pin" />
       <p className="ctr mut sm" style={{ marginTop: 0 }}>
         Face Enrollment — ใช้ยืนยันตัวตนทุกครั้งที่บันทึกข้อมูล
       </p>

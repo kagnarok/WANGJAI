@@ -29,11 +29,13 @@ export function PinScreen() {
 
   return (
     <>
-      <OnboardingTop title="ลงทะเบียน" step={4} backHref="/owner/register/otp" />
+      <OnboardingTop title="ตั้งรหัส PIN" icon="lock" backHref="/owner/register/otp" />
       <div className="ctr">
         <Art name="pin" width={72} className="hero-art" />
-        <h1 className="t">ตั้งรหัส PIN 6 หลัก</h1>
-        <p className="mut sm">สำหรับเข้าใช้งานแอป</p>
+        <h2 style={{ fontSize: 18, fontWeight: 700 }}>ตั้งรหัส PIN 6 หลัก</h2>
+        <p className="sm" style={{ margin: '0 0 12px' }}>
+          สำหรับเข้าใช้งานแอป
+        </p>
       </div>
       <DigitInput variant="pin" value={pin} onChange={setPinValue} autoFocus label="PIN" />
       <p className="ctr sm mt">ยืนยันรหัส PIN อีกครั้ง</p>

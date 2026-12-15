@@ -32,7 +32,7 @@ export function DopaScreen() {
 
   return (
     <>
-      <OnboardingTop title="ลงทะเบียน" step={2} backHref="/owner/register/id-card" />
+      <OnboardingTop title="ตรวจสอบข้อมูลกับ DOPA" icon="shield" backHref="/owner/register/id-card" />
       {result === 'fail' && (
         <>
           <div className="big-no">
@@ -49,8 +49,10 @@ export function DopaScreen() {
       )}
       {result === 'ok' && (
         <>
-          <Art name="success" width={84} className="hero-art" />
-          <h1 className="t ctr">ตรวจสอบข้อมูลสำเร็จ</h1>
+          <div className="ok-badge">
+            <Art name="success" width={52} className="hero-art" />
+          </div>
+          <h2 className="ctr" style={{ fontSize: 20, fontWeight: 700 }}>ตรวจสอบข้อมูลสำเร็จ</h2>
           <p className="ctr mut sm">(DOPA — ผลจำลอง)</p>
           <IdentitySummary />
           <Callout tone="ok" small className="mt">
