@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
+import { Art } from '@/components/ui/Art';
 import { DigitInput } from '@/components/ui/DigitInput';
 import { Icon } from '@/components/ui/Icon';
 import { isWeakPin } from '@/lib/identity';
@@ -30,9 +31,7 @@ export function PinScreen() {
     <>
       <OnboardingTop title="ลงทะเบียน" step={4} backHref="/owner/register/otp" />
       <div className="ctr">
-        <div className="big-ok" style={{ background: 'var(--soft)', color: 'var(--p)' }}>
-          <Icon name="lock" size={36} />
-        </div>
+        <Art name="pin" width={72} className="hero-art" />
         <h1 className="t">ตั้งรหัส PIN 6 หลัก</h1>
         <p className="mut sm">สำหรับเข้าใช้งานแอป</p>
       </div>

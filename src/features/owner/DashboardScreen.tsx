@@ -2,14 +2,15 @@
 
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
 import { Screen } from '@/components/layout/Screen';
+import { Avatar } from '@/components/ui/Art';
 import { Callout } from '@/components/ui/Callout';
 import { StatusChip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
 import type { IconName } from '@/components/ui/icon-paths';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { CATEGORIES } from '@/data/categories';
+import { OWNER_AVATAR } from '@/config/design-assets';
 import { statusLabel } from '@/config/status';
-import { initials } from '@/lib/format';
 import { useDemoStore } from '@/store/demo-store';
 import { activeContacts, categoryStatus, failedDeliveryCount, ownerName, progressPercent } from '@/store/selectors';
 import { AuditRow } from '../shared/AuditRow';
@@ -47,9 +48,7 @@ export function DashboardScreen() {
       )}
       <div className="card hello">
         <div className="row">
-          <div className="av" style={{ width: 56, height: 56, background: '#ffffff33', fontSize: 22 }}>
-            {initials(state.data.personal.name)}
-          </div>
+          <Avatar name={state.data.personal.name} src={OWNER_AVATAR} size={56} />
           <div style={{ flex: 1 }}>
             <div className="sm" style={{ opacity: 0.85 }}>
               สวัสดี

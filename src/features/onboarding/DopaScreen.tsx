@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
+import { Art } from '@/components/ui/Art';
 import { Callout } from '@/components/ui/Callout';
 import { Icon } from '@/components/ui/Icon';
 import { useDemoStore } from '@/store/demo-store';
@@ -48,9 +49,7 @@ export function DopaScreen() {
       )}
       {result === 'ok' && (
         <>
-          <div className="big-ok">
-            <Icon name="check" size={44} />
-          </div>
+          <Art name="success" width={84} className="hero-art" />
           <h1 className="t ctr">ตรวจสอบข้อมูลสำเร็จ</h1>
           <p className="ctr mut sm">(DOPA — ผลจำลอง)</p>
           <IdentitySummary />

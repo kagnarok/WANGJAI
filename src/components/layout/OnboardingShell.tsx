@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BrandLogo } from '@/components/ui/Art';
 import { Icon } from '@/components/ui/Icon';
 import { TreeIllustration } from '@/components/ui/Illustrations';
 
@@ -14,16 +15,14 @@ export function OnboardingShell({ children }: { children: ReactNode }) {
     <div className="shell ob">
       <aside className="ob-brand">
         <div className="row" style={{ gap: 14 }}>
-          <div className="logo" style={{ width: 56, height: 56, borderRadius: 16, background: '#ffffff2e' }}>
-            <Icon name="heart" size={30} />
-          </div>
+          <BrandLogo size={64} />
           <div>
             <h2>WANGJAI</h2>
             <div className="th">วางใจ</div>
           </div>
         </div>
         <p>วางแผนชีวิต ฝากความตั้งใจ ส่งต่อสิ่งสำคัญให้คนที่ไว้ใจ</p>
-        <TreeIllustration />
+        <TreeIllustration width={460} />
         <div className="row" style={{ gap: 22, fontSize: 14, opacity: 0.92 }}>
           {HIGHLIGHTS.map((h) => (
             <div className="row" style={{ gap: 8 }} key={h.text}>

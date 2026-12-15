@@ -5,7 +5,7 @@ fileMatchPattern: "src/**/*.{css,tsx}"
 
 # WANGJAI CSS design system
 
-Source of truth for visuals: `resources/design/03-mobile-ui-screens.png` (split into `resources/design/screens/screen-01..14.png`). Styles live in `src/styles/*.css` (`base`, `components`, `forms`, `onboarding`, `shell`, `overlays`, `demo-bar`). Extend these files. Do not add a CSS framework or inline colours.
+Source of truth for visuals: editable SVG screens in `resources/design/vector-screens/mobile/` and `resources/design/vector-screens/desktop/`. Use separated runtime assets according to `.kiro/steering/design-assets.md` and `resources/design/vector-screens/assets/manifest.json`; do not embed the full `03-mobile-ui-screens.png` or `screens/screen-NN.png` in application UI. Styles live in `src/styles/*.css` (`base`, `components`, `forms`, `onboarding`, `shell`, `overlays`, `demo-bar`). Extend these files. Do not add a CSS framework or inline colours.
 
 ## Rules
 

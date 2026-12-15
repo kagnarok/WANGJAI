@@ -4,11 +4,13 @@ import { useAppNavigation } from '@/components/layout/NavigationGuard';
 import { Screen } from '@/components/layout/Screen';
 import { useOverlay } from '@/components/overlays/OverlayProvider';
 import { useFaceVerification } from '@/components/overlays/useFaceVerification';
+import { Avatar } from '@/components/ui/Art';
 import { Callout } from '@/components/ui/Callout';
 import { Chip, StatusChip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
-import { formatDateTime, initials } from '@/lib/format';
+import { contactAvatar } from '@/config/design-assets';
+import { formatDateTime } from '@/lib/format';
 import { maskId } from '@/lib/identity';
 import { useDemoStore } from '@/store/demo-store';
 import type { Contact } from '@/types/domain';
@@ -41,7 +43,7 @@ export function ContactsScreen() {
           {contacts.map((c) => (
             <div key={c.id} className="card" style={{ margin: 0, opacity: c.status === 'revoked' ? 0.6 : undefined }}>
               <div className="row">
-                <div className="av">{initials(c.name)}</div>
+                <Avatar name={c.name} src={contactAvatar(c.id)} size={52} />
                 <div style={{ flex: 1 }}>
                   <b>{c.name}</b>
                   <div className="fl" style={{ marginTop: 2 }}>

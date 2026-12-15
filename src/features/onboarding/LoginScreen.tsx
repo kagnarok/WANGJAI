@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
 import { DigitInput } from '@/components/ui/DigitInput';
-import { Icon } from '@/components/ui/Icon';
+import { Art } from '@/components/ui/Art';
 import { useDemoStore } from '@/store/demo-store';
 import { ownerName } from '@/store/selectors';
 import { OnboardingTop } from './components/OnboardingTop';
@@ -31,9 +31,7 @@ export function LoginScreen() {
     <>
       <OnboardingTop title="เข้าสู่ระบบ" backHref="/owner/welcome" />
       <div className="ctr">
-        <div className="big-ok" style={{ background: 'var(--soft)', color: 'var(--p)' }}>
-          <Icon name="lock" size={36} />
-        </div>
+        <Art name="pin" width={72} className="hero-art" />
         <h1 className="t">ใส่รหัส PIN 6 หลัก</h1>
         <p className="mut sm">บัญชีตัวอย่าง: {ownerName(state)}</p>
       </div>

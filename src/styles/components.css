@@ -221,6 +221,12 @@ textarea:focus-visible {
   place-items: center;
   font-weight: 600;
   flex: none;
+  overflow: hidden;
+}
+.av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .bx {
   display: flex;
@@ -310,6 +316,10 @@ textarea:focus-visible {
   color: #fff;
   border: 0;
 }
+.hello .av {
+  background: #ffffff33;
+  box-shadow: 0 0 0 2px #ffffff66;
+}
 .hello .chip {
   background: #ffffff2b;
   color: #fff;
@@ -390,4 +400,17 @@ details.hist summary {
   font-size: 14px;
   font-weight: 500;
   padding: 4px 0;
+}
+/* Illustrations cropped from the mobile design (src/components/ui/Art.tsx) */
+.hero-art {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  margin: 12px auto 10px;
+}
+.art.fade,
+.tree {
+  display: block;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent);
 }

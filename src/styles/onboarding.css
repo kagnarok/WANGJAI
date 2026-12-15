@@ -59,7 +59,7 @@
   max-width: 420px;
   margin: 0;
 }
-.ob-brand svg.tree {
+.ob-brand .tree {
   width: min(100%, 460px);
   height: auto;
 }
@@ -87,11 +87,16 @@
   opacity: 0.93;
   max-width: 300px;
 }
-.hero svg.tree {
+.hero .tree {
   width: 100%;
   max-width: 300px;
   height: auto;
-  margin-top: 8px;
+  margin: 8px auto 0;
+}
+.hero-logo {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
 }
 .feat {
   display: flex;
@@ -152,51 +157,27 @@
   margin-right: 40px;
 }
 .idc {
-  border-radius: 16px;
-  background: linear-gradient(135deg, #e8f0ff, #dfe9ff);
-  color: #24345e;
-  padding: 14px;
-  position: relative;
-  aspect-ratio: 1.586;
-  max-width: 320px;
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
   margin: 0 auto 16px;
-  box-shadow: 0 10px 30px -12px #4a86f088;
-}
-.idc .chipm {
-  width: 44px;
-  height: 34px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #f2c76b, #d9a33c);
-  position: absolute;
-  left: 16px;
-  top: 44%;
-}
-.idc .ph {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: 28%;
-  aspect-ratio: 0.8;
-  border-radius: 8px;
-  background: #c6d5f5;
-  display: grid;
-  place-items: center;
-}
-.idc .ln {
-  height: 7px;
-  border-radius: 4px;
-  background: #b8c9ee;
-  margin-top: 7px;
+  border-radius: 14px;
 }
 .facebox {
-  width: 220px;
-  height: 260px;
+  width: 200px;
+  height: 246px;
   margin: 6px auto 14px;
   position: relative;
-  border-radius: 50% / 44%;
+  border-radius: 22px;
   background: linear-gradient(180deg, var(--soft), var(--card));
   overflow: hidden;
   border: 3px solid var(--line);
+}
+.facebox img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .facebox.scan {
   border-color: var(--p);

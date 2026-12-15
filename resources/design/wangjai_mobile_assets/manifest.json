@@ -1,0 +1,1161 @@
+[
+  {
+    "screen": 1,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      243,
+      538
+    ],
+    "size": [
+      243,
+      538
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "logo",
+    "source_box": [
+      78,
+      45,
+      165,
+      115
+    ],
+    "size": [
+      87,
+      70
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "brand_title",
+    "source_box": [
+      48,
+      115,
+      197,
+      176
+    ],
+    "size": [
+      149,
+      61
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "tagline",
+    "source_box": [
+      38,
+      182,
+      210,
+      231
+    ],
+    "size": [
+      172,
+      49
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "tree_illustration",
+    "source_box": [
+      12,
+      243,
+      233,
+      390
+    ],
+    "size": [
+      221,
+      147
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "feature_goals",
+    "source_box": [
+      10,
+      392,
+      84,
+      454
+    ],
+    "size": [
+      74,
+      62
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "feature_development",
+    "source_box": [
+      84,
+      392,
+      163,
+      454
+    ],
+    "size": [
+      79,
+      62
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "feature_support",
+    "source_box": [
+      162,
+      392,
+      240,
+      454
+    ],
+    "size": [
+      78,
+      62
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "button_start",
+    "source_box": [
+      27,
+      462,
+      216,
+      496
+    ],
+    "size": [
+      189,
+      34
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 1,
+    "asset": "button_login",
+    "source_box": [
+      27,
+      496,
+      216,
+      530
+    ],
+    "size": [
+      189,
+      34
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 2,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      218,
+      538
+    ],
+    "size": [
+      218,
+      538
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 2,
+    "asset": "progress_steps",
+    "source_box": [
+      35,
+      98,
+      197,
+      139
+    ],
+    "size": [
+      162,
+      41
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 2,
+    "asset": "id_card",
+    "source_box": [
+      19,
+      190,
+      202,
+      303
+    ],
+    "size": [
+      183,
+      113
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 2,
+    "asset": "steps_list",
+    "source_box": [
+      20,
+      317,
+      195,
+      442
+    ],
+    "size": [
+      175,
+      125
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 2,
+    "asset": "button_scan",
+    "source_box": [
+      15,
+      466,
+      204,
+      505
+    ],
+    "size": [
+      189,
+      39
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 3,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      223,
+      538
+    ],
+    "size": [
+      223,
+      538
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 3,
+    "asset": "success_check",
+    "source_box": [
+      76,
+      184,
+      151,
+      259
+    ],
+    "size": [
+      75,
+      75
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 3,
+    "asset": "personal_data_card",
+    "source_box": [
+      15,
+      276,
+      212,
+      417
+    ],
+    "size": [
+      197,
+      141
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 3,
+    "asset": "button_next",
+    "source_box": [
+      16,
+      469,
+      201,
+      506
+    ],
+    "size": [
+      185,
+      37
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 4,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      214,
+      538
+    ],
+    "size": [
+      214,
+      538
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 4,
+    "asset": "otp_illustration",
+    "source_box": [
+      74,
+      158,
+      154,
+      241
+    ],
+    "size": [
+      80,
+      83
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 4,
+    "asset": "otp_digits",
+    "source_box": [
+      14,
+      321,
+      200,
+      362
+    ],
+    "size": [
+      186,
+      41
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 4,
+    "asset": "button_next",
+    "source_box": [
+      16,
+      468,
+      200,
+      506
+    ],
+    "size": [
+      184,
+      38
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 5,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      198,
+      538
+    ],
+    "size": [
+      198,
+      538
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 5,
+    "asset": "pin_illustration",
+    "source_box": [
+      73,
+      158,
+      129,
+      218
+    ],
+    "size": [
+      56,
+      60
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 5,
+    "asset": "pin_input",
+    "source_box": [
+      19,
+      318,
+      182,
+      354
+    ],
+    "size": [
+      163,
+      36
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 6,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      199,
+      538
+    ],
+    "size": [
+      199,
+      538
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 6,
+    "asset": "face_photo",
+    "source_box": [
+      15,
+      151,
+      186,
+      361
+    ],
+    "size": [
+      171,
+      210
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 6,
+    "asset": "face_guidelines",
+    "source_box": [
+      22,
+      373,
+      185,
+      457
+    ],
+    "size": [
+      163,
+      84
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 6,
+    "asset": "button_scan_face",
+    "source_box": [
+      16,
+      468,
+      184,
+      505
+    ],
+    "size": [
+      168,
+      37
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 7,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      189,
+      538
+    ],
+    "size": [
+      189,
+      538
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 7,
+    "asset": "success_illustration",
+    "source_box": [
+      57,
+      139,
+      129,
+      209
+    ],
+    "size": [
+      72,
+      70
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 7,
+    "asset": "button_home",
+    "source_box": [
+      13,
+      466,
+      176,
+      503
+    ],
+    "size": [
+      163,
+      37
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 8,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      221,
+      462
+    ],
+    "size": [
+      221,
+      462
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 8,
+    "asset": "profile_header",
+    "source_box": [
+      10,
+      74,
+      208,
+      152
+    ],
+    "size": [
+      198,
+      78
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 8,
+    "asset": "progress_card",
+    "source_box": [
+      10,
+      154,
+      210,
+      208
+    ],
+    "size": [
+      200,
+      54
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 8,
+    "asset": "step_one",
+    "source_box": [
+      10,
+      219,
+      211,
+      268
+    ],
+    "size": [
+      201,
+      49
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 8,
+    "asset": "step_two",
+    "source_box": [
+      10,
+      276,
+      211,
+      325
+    ],
+    "size": [
+      201,
+      49
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 8,
+    "asset": "step_three",
+    "source_box": [
+      10,
+      333,
+      211,
+      382
+    ],
+    "size": [
+      201,
+      49
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 9,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      191,
+      462
+    ],
+    "size": [
+      191,
+      462
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 9,
+    "asset": "menu_personal",
+    "source_box": [
+      7,
+      78,
+      189,
+      118
+    ],
+    "size": [
+      182,
+      40
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 9,
+    "asset": "menu_care",
+    "source_box": [
+      7,
+      121,
+      189,
+      160
+    ],
+    "size": [
+      182,
+      39
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 9,
+    "asset": "menu_wishes",
+    "source_box": [
+      7,
+      163,
+      189,
+      202
+    ],
+    "size": [
+      182,
+      39
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 9,
+    "asset": "menu_assets",
+    "source_box": [
+      7,
+      205,
+      189,
+      245
+    ],
+    "size": [
+      182,
+      40
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 9,
+    "asset": "menu_documents",
+    "source_box": [
+      7,
+      248,
+      189,
+      286
+    ],
+    "size": [
+      182,
+      38
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 9,
+    "asset": "menu_funeral",
+    "source_box": [
+      7,
+      289,
+      189,
+      329
+    ],
+    "size": [
+      182,
+      40
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 9,
+    "asset": "notice",
+    "source_box": [
+      7,
+      340,
+      189,
+      423
+    ],
+    "size": [
+      182,
+      83
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 10,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      205,
+      462
+    ],
+    "size": [
+      205,
+      462
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 10,
+    "asset": "question_card",
+    "source_box": [
+      0,
+      69,
+      202,
+      462
+    ],
+    "size": [
+      202,
+      393
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 11,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      181,
+      462
+    ],
+    "size": [
+      181,
+      462
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 11,
+    "asset": "asset_category_list",
+    "source_box": [
+      4,
+      70,
+      179,
+      322
+    ],
+    "size": [
+      175,
+      252
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 12,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      181,
+      462
+    ],
+    "size": [
+      181,
+      462
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 12,
+    "asset": "bank_form",
+    "source_box": [
+      11,
+      82,
+      179,
+      462
+    ],
+    "size": [
+      168,
+      380
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 13,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      199,
+      462
+    ],
+    "size": [
+      199,
+      462
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 13,
+    "asset": "recipient_one",
+    "source_box": [
+      11,
+      82,
+      191,
+      171
+    ],
+    "size": [
+      180,
+      89
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 13,
+    "asset": "recipient_two",
+    "source_box": [
+      11,
+      175,
+      191,
+      264
+    ],
+    "size": [
+      180,
+      89
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 13,
+    "asset": "button_add_recipient",
+    "source_box": [
+      13,
+      275,
+      190,
+      311
+    ],
+    "size": [
+      177,
+      36
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 13,
+    "asset": "notification_settings",
+    "source_box": [
+      11,
+      319,
+      192,
+      403
+    ],
+    "size": [
+      181,
+      84
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 14,
+    "asset": "full_screen",
+    "source_box": [
+      0,
+      0,
+      311,
+      462
+    ],
+    "size": [
+      311,
+      462
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 14,
+    "asset": "access_illustration",
+    "source_box": [
+      48,
+      85,
+      264,
+      210
+    ],
+    "size": [
+      216,
+      125
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  },
+  {
+    "screen": 14,
+    "asset": "access_steps",
+    "source_box": [
+      35,
+      244,
+      276,
+      391
+    ],
+    "size": [
+      241,
+      147
+    ],
+    "formats": [
+      "png",
+      "svg"
+    ],
+    "svg_type": "embedded raster image"
+  }
+]

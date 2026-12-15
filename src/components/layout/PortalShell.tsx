@@ -2,9 +2,10 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { Avatar, BrandLogo } from '@/components/ui/Art';
 import { Icon } from '@/components/ui/Icon';
+import { OWNER_AVATAR, contactAvatar } from '@/config/design-assets';
 import { NAV, ROLE_LABELS, isNavActive } from '@/config/navigation';
-import { initials } from '@/lib/format';
 import { useDemoStore } from '@/store/demo-store';
 import { currentContact, failedDeliveryCount, ownerName } from '@/store/selectors';
 import type { Role } from '@/types/domain';
@@ -30,6 +31,7 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
 
   const items = NAV[role];
   const failed = role === 'owner' ? failedDeliveryCount(state) : 0;
+  const photo = role === 'owner' ? OWNER_AVATAR : role === 'contact' ? contactAvatar(state.actAs) : undefined;
   const who =
     role === 'owner' ? ownerName(state) : role === 'contact' ? currentContact(state)?.name || '' : 'เจ้าหน้าที่ตรวจสอบ';
 
@@ -37,9 +39,7 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
     <div className="shell">
       <aside className="side">
         <div className="brand">
-          <div className="logo">
-            <Icon name="heart" size={22} />
-          </div>
+          <BrandLogo />
           <div>
             <b>WANGJAI</b>
             <span>วางใจ</span>
@@ -59,9 +59,7 @@ export function PortalShell({ role, children }: { role: Role; children: ReactNod
           ))}
         </div>
         <div className="who">
-          <div className="av" style={{ width: 36, height: 36, fontSize: 14 }}>
-            {initials(who)}
-          </div>
+          <Avatar name={who} src={photo} size={36} />
           <div>
             <b>{who}</b>
             <span className="mut xs">{ROLE_LABELS[role]}</span>

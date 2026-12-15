@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
 import { DigitInput } from '@/components/ui/DigitInput';
-import { Icon } from '@/components/ui/Icon';
+import { Art } from '@/components/ui/Art';
 import { DEMO_OTP } from '@/config/status';
 import { useDemoStore } from '@/store/demo-store';
 import { toast } from '@/store/toast-store';
@@ -42,9 +42,7 @@ export function OtpScreen() {
     <>
       <OnboardingTop title="ลงทะเบียน" step={3} backHref="/owner/register/dopa" />
       <div className="ctr">
-        <div className="big-ok" style={{ background: 'var(--soft)', color: 'var(--p)' }}>
-          <Icon name="mobile" size={38} />
-        </div>
+        <Art name="otp" width={84} className="hero-art" />
         <h1 className="t">กรอกรหัส OTP</h1>
         <p className="mut sm">ที่ส่งไปยังเบอร์ {phone}</p>
       </div>

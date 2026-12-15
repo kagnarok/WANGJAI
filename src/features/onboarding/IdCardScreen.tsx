@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
+import { Art } from '@/components/ui/Art';
 import { Icon } from '@/components/ui/Icon';
 import type { IconName } from '@/components/ui/icon-paths';
 import { useDemoStore } from '@/store/demo-store';
@@ -37,16 +38,7 @@ export function IdCardScreen() {
       <h1 className="t ctr" style={{ fontSize: 20 }}>
         ยืนยันตัวตนด้วยบัตรประชาชน
       </h1>
-      <div className="idc">
-        <b style={{ fontSize: 12 }}>บัตรประจำตัวประชาชน</b>
-        <div style={{ fontSize: 10 }}>Thai National ID Card</div>
-        <div className="ln" style={{ width: '60%', marginTop: 14 }} />
-        <div className="ln" style={{ width: '45%' }} />
-        <div className="chipm" />
-        <div className="ph">
-          <Icon name="user" size={30} />
-        </div>
-      </div>
+      <Art name="idCard" width={300} className="idc" alt="ภาพตัวอย่างบัตรประจำตัวประชาชน" preload />
       {scan === 'loading' && (
         <div className="ctr">
           <div className="spin" />

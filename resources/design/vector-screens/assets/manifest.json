@@ -1,0 +1,38 @@
+{
+  "images": {
+    "faceRegistration": {
+      "source": "images/face-registration.png",
+      "publicPath": "/images/wangjai/face-registration.png",
+      "useOn": ["screen-06"]
+    },
+    "ownerAvatar": {
+      "source": "images/avatar-owner.png",
+      "publicPath": "/images/wangjai/avatar-owner.png",
+      "useOn": ["screen-08", "desktop-sidebar"]
+    },
+    "contactAvatar1": {
+      "source": "images/avatar-contact-1.png",
+      "publicPath": "/images/wangjai/avatar-contact-1.png",
+      "useOn": ["screen-13"]
+    },
+    "contactAvatar2": {
+      "source": "images/avatar-contact-2.png",
+      "publicPath": "/images/wangjai/avatar-contact-2.png",
+      "useOn": ["screen-13"]
+    }
+  },
+  "illustrations": {
+    "brandHeart": "illustrations/brand-heart.svg",
+    "treeFamily": "illustrations/tree-family.svg",
+    "idCard": "illustrations/id-card.svg",
+    "otpPhone": "illustrations/otp-phone.svg",
+    "successCheck": "illustrations/success-check.svg",
+    "folderLock": "illustrations/folder-lock.svg"
+  },
+  "buttonReferences": {
+    "primary": "buttons/primary.svg",
+    "secondaryOutline": "buttons/secondary-outline.svg",
+    "addOutline": "buttons/add-outline.svg",
+    "compactPrimary": "buttons/compact-primary.svg"
+  }
+}

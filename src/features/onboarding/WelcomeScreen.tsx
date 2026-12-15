@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
+import { BrandLogo } from '@/components/ui/Art';
 import { Icon } from '@/components/ui/Icon';
 import { TreeIllustration } from '@/components/ui/Illustrations';
 import type { IconName } from '@/components/ui/icon-paths';
@@ -35,8 +36,8 @@ export function WelcomeScreen() {
     <>
       <div className="only-n">
         <div className="hero">
-          <div className="logo" style={{ margin: '0 auto 8px', width: 54, height: 54, background: '#ffffff2e' }}>
-            <Icon name="heart" size={30} />
+          <div className="hero-logo">
+            <BrandLogo size={64} />
           </div>
           <h2>WANGJAI</h2>
           <div className="th">วางใจ</div>

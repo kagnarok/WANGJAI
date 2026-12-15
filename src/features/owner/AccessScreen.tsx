@@ -2,6 +2,7 @@
 
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
 import { Screen } from '@/components/layout/Screen';
+import { Art } from '@/components/ui/Art';
 import { Callout } from '@/components/ui/Callout';
 import { Chip, StatusChip } from '@/components/ui/Chip';
 import { Icon } from '@/components/ui/Icon';
@@ -25,9 +26,7 @@ export function AccessScreen() {
       <div className="g2">
         <div className="card" style={{ margin: 0 }}>
           <div className="ctr">
-            <div className="ico" style={{ width: 72, height: 72, margin: '6px auto', borderRadius: 20 }}>
-              <Icon name="lock" size={36} />
-            </div>
+            <Art name="folderLock" width={216} className="hero-art fade" />
             <h3>ยื่นคำขอเข้าถึงข้อมูลเมื่อเจ้าของข้อมูลเสียชีวิต</h3>
           </div>
           <p className="sm mut ctr" style={{ margin: '4px 0 10px' }}>

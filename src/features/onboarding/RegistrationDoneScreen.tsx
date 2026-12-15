@@ -1,7 +1,7 @@
 'use client';
 
 import { useAppNavigation } from '@/components/layout/NavigationGuard';
-import { Icon } from '@/components/ui/Icon';
+import { Art } from '@/components/ui/Art';
 import { useDemoStore } from '@/store/demo-store';
 
 export function RegistrationDoneScreen() {
@@ -15,9 +15,7 @@ export function RegistrationDoneScreen() {
 
   return (
     <div style={{ margin: 'auto 0' }} className="ctr">
-      <div className="big-ok" style={{ width: 110, height: 110 }}>
-        <Icon name="check" size={56} />
-      </div>
+      <Art name="success" width={110} className="hero-art" preload />
       <h1 className="t">ลงทะเบียนสำเร็จ</h1>
       <p className="mut">คุณสามารถเริ่มจัดการข้อมูลและบันทึกความประสงค์ได้แล้ว</p>
       <div className="stk mt2">
